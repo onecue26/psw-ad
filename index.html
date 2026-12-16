@@ -259,7 +259,7 @@ body #mochi-play:not([hidden]){display:flex;flex-direction:column;height:var(--a
 <div class="m-row"><select aria-label="영상 모델 선택" id="m-model"><option>Seedance 2.5 · 480p Draft</option><option>MAGI-2 · 1080p</option></select><button class="solid push send" aria-label="요청 보내기">↑</button></div>
 </form>
 
-<div id="psw-actions"><button type="button" class="lite" id="m-plan">제작안 준비</button><span>등록 시 자동 조사·기획 · 유료 버튼으로 1편 생성</span></div>
+<div id="psw-actions"><button type="button" class="lite" id="m-plan">제작안 준비</button><span>유료 확인 직후 ‘응’ 또는 버튼으로 1편 결제</span></div>
  <dialog id="m-order"><form id="m-buy">
  <strong id="m-for"></strong><div id="m-engine"></div>
  <div class="m-row"><label>길이 (초)<input id="m-sec" type="number" min="4" max="30" required></label>
@@ -444,7 +444,7 @@ function historyView(force){
  if(!rows.length)msg.append(elem('div',connected?'첫 요청을 입력하세요.':'공용 대화를 불러옵니다.','msg-note'));
  for(const r of rows){
  const box=elem('div','',r.kind==='reply'?'reply':'me'),body=elem('div','');
- body.append(elem('strong',r.kind==='reply'?'✦ Astra 6.3':r.kind==='product'?num(data.findIndex(p=>p.id===r.id))+' · 제품 등록':r.kind==='app'?'Codex 앱':(r.product<3?'공용 대화':target(r.product)),'tag'),elem('div',r.kind==='product'?r.name+' · '+r.url:r.kind==='reply'?r.text.replace(/(?:\x60{3}json\s*)?\{\s*"source"\s*:[\s\S]+$/i,'').trim()||'제작안 준비 완료':r.text));planButton(r,body);box.append(body);msg.append(box)}
+ body.append(elem('strong',r.kind==='reply'?'✦ Astra 6.3':r.kind==='product'?num(data.findIndex(p=>p.id===r.id))+' · 제품 등록':r.kind==='app'?'Codex 앱':(r.product<3?'공용 대화':target(r.product)),'tag'),elem('div',r.kind==='product'?r.name+' · '+r.url:r.kind==='reply'?r.text.replace(/(?:\x60{3}json\s*)?\{\s*"source"\s*:[\s\S]+$/i,'').trim()||'제작안 준비 완료':r.text.replace(/^\[확인 [a-f0-9-]+\] /,'')));planButton(r,body);if(r===rows.at(-1)&&r.question&&!r.text.includes('유료 1편을 생성할까요')){const ask=elem('div',r.question);ask.style.cssText='margin-top:10px;padding:12px;border:1px solid currentColor;border-radius:10px;white-space:pre-line';body.append(ask)}box.append(body);msg.append(box)}
  msg.scrollTop=bottom?msg.scrollHeight:top
 }
 function latest(){
@@ -536,7 +536,13 @@ g('form').onsubmit=e=>{e.preventDefault();const name=g('name').value.trim(),url=
  const i=data.findIndex(d=>d.id===id);
  if(i>=3){g('model').selectedIndex=model;await sync({kind:'message',id:crypto.randomUUID(),text:'[제작안 준비] 등록한 제품을 처음부터 조사하고 광고를 기획해 주세요. 기획에 어울리는 길이와 비율로 제작안을 준비해 주세요.',product:i,ref:id,model})}
  })()};
-g('chat').onsubmit=e=>{e.preventDefault();const text=g('words').value.trim();if(!text||pending)return;if(!connected){pass.focus();g('alert').textContent='다시 로그인해 주세요.';return}const v=text.replace(/\s+/g,'');
+g('chat').onsubmit=e=>{e.preventDefault();const text=g('words').value.trim();if(!text||pending)return;if(!connected){pass.focus();g('alert').textContent='다시 로그인해 주세요.';return}const previous=rows.at(-1);
+ if(previous?.question&&/^(응|네|예|좋아|좋아요|그래|진행|진행해|진행해주세요|승인|만들어줘|생성해줘|해줘|시작해|ㅇㅇ)[.!~]*$/.test(text.replace(/\s+/g,''))){
+ if(previous.product!==idx||previous.orderSpec.model!==g('model').selectedIndex){alert('제작안과 현재 선택한 제품 또는 모델이 다릅니다. 제작안을 다시 확인해 주세요.');return}
+ const marked='[확인 '+previous.id+'] '+text;
+ sync({kind:'message',id:crypto.randomUUID(),text:marked,product:idx,ref:data[idx].id,model:g('model').selectedIndex}).then(()=>{if(rows.some(r=>r.text===marked)&&g('words').value.trim()===text){g('words').value='';grow()}});
+ return}
+ const v=text.replace(/\s+/g,'');
  if(!/(기획만|먼저보|프롬프트만|하지마|지말|생성금지|만들지|아직|답변만|기획해|분석만)/.test(v)&&/(만들|뽑아|제작|영상생성|광고생성|올려|진행해|생성해|만드세요|실행해)/.test(v)){
  if(idx<3&&data.length===4)selectProduct(3);
  if(idx<3){alert('작업할 제품을 선택하거나 새 제품을 등록해 주세요.');return}
