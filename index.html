@@ -259,14 +259,14 @@ body #mochi-play:not([hidden]){display:flex;flex-direction:column;height:var(--a
 <div class="m-row"><select aria-label="영상 모델 선택" id="m-model"><option>Seedance 2.5 · 480p Draft</option><option>MAGI-2 · 1080p</option></select><button class="solid push send" aria-label="요청 보내기">↑</button></div>
 </form>
 
-<div id="psw-actions"><button type="button" class="lite" id="m-plan">제작안 준비</button><span>채팅으로는 영상 결제 없음 · 유료 버튼으로만 1편 생성</span></div>
+<div id="psw-actions"><button type="button" class="lite" id="m-plan">제작안 준비</button><span>등록 시 자동 조사·기획 · 유료 버튼으로 1편 생성</span></div>
  <dialog id="m-order"><form id="m-buy">
  <strong id="m-for"></strong><div id="m-engine"></div>
  <div class="m-row"><label>길이 (초)<input id="m-sec" type="number" min="4" max="30" required></label>
  <label>화면 비율<select id="m-ratio"></select></label></div>
  <label>실제 제출 프롬프트<textarea id="m-script" rows="7" minlength="10" maxlength="5000" required></textarea></label>
  <label id="m-photo">참조 이미지 · 선택 사항<textarea id="m-links" rows="2" placeholder="공개 HTTPS 이미지 주소를 한 줄에 하나씩, 최대 3장"></textarea></label>
- <div>공용 Segmind 잔액에서 차감됩니다. 입력 내용은 Segmind로 전송되며 결과는 참여자 모두에게 보입니다.</div>
+ <div>제품 사진과 제출 문구를 확인해 주세요. 원본 생성 후 자막과 엔드카드를 자동 편집합니다.</div><div>공용 Segmind 잔액에서 차감됩니다. 입력 내용은 Segmind로 전송되며 결과는 참여자 모두에게 보입니다.</div>
  <b id="m-warn" role="status"></b><div class="m-row"><button type="button" id="m-cancel">닫기</button><button type="button" class="solid push" id="m-pay">유료 1편 생성</button></div>
  </form></dialog>
  <style>
@@ -373,12 +373,13 @@ function result(){
  const cut=d.cuts[ver-1],same=v.dataset.key===idx+'-'+ver;
  v.dataset.key=idx+'-'+ver;
  if(cut.job){
- g('switch').hidden=true;v.removeAttribute('src');v.removeAttribute('poster');v.load();
- v.setAttribute('aria-label',d.name+' 원본');pick.hidden=d.count<=1;
+ g('switch').hidden=!cut.finalParts;
+ Array.from(g('switch').children).forEach((e,i)=>e.setAttribute('aria-pressed',String(Boolean(i)===final)));v.removeAttribute('src');v.removeAttribute('poster');v.load();
+ v.setAttribute('aria-label',d.name+(final&&cut.finalParts?' 완성본':' 원본'));pick.hidden=d.count<=1;
  d.cuts.forEach((c,i)=>pick.append(new Option('V'+(i+1)+' · '+c.label,String(i+1))));pick.value=String(ver);
  g('prompt').textContent=cut.prompt;
  cut.images.forEach((src,i)=>{const a=elem('a','참조 '+(i+1));a.href=src;a.target='_blank';a.rel='noreferrer';g('ref').append(a)});
- playClip(cut,v,loadId);return}
+ playClip({...cut,edited:final&&!!cut.finalParts},v,loadId);return}
  v.poster=cut.poster;
  v.src=final?cut.final:cut.raw;
  v.onloadedmetadata=()=>{if(same&&oldTime>0&&oldTime<v.duration-.2)v.currentTime=oldTime};
@@ -443,7 +444,7 @@ function historyView(force){
  if(!rows.length)msg.append(elem('div',connected?'첫 요청을 입력하세요.':'공용 대화를 불러옵니다.','msg-note'));
  for(const r of rows){
  const box=elem('div','',r.kind==='reply'?'reply':'me'),body=elem('div','');
- body.append(elem('strong',r.kind==='reply'?'✦ Astra 6.3':r.kind==='product'?num(data.findIndex(p=>p.id===r.id))+' · 제품 등록':r.kind==='app'?'Codex 앱':(r.product<3?'공용 대화':target(r.product)),'tag'),elem('div',r.kind==='product'?r.name+' · '+r.url:r.text));planButton(r,body);box.append(body);msg.append(box)}
+ body.append(elem('strong',r.kind==='reply'?'✦ Astra 6.3':r.kind==='product'?num(data.findIndex(p=>p.id===r.id))+' · 제품 등록':r.kind==='app'?'Codex 앱':(r.product<3?'공용 대화':target(r.product)),'tag'),elem('div',r.kind==='product'?r.name+' · '+r.url:r.kind==='reply'?r.text.replace(/(?:\x60{3}json\s*)?\{\s*"source"\s*:[\s\S]+$/i,'').trim()||'제작안 준비 완료':r.text));planButton(r,body);box.append(body);msg.append(box)}
  msg.scrollTop=bottom?msg.scrollHeight:top
 }
 function latest(){
@@ -467,7 +468,7 @@ function latest(){
  function grow(){const f=g('words');f.style.height='auto';f.style.height=Math.min(f.scrollHeight+3,innerHeight*.16)+'px'}
  g('words').addEventListener('input',grow);
  function selectProduct(i){
- idx=i;ver=data[i].count||1;final=true;
+ idx=i;if(i>=3)sessionStorage.setItem('psw.active',data[i].id);ver=data[i].count||1;final=true;
  
  g('target').value=String(i<3?-1:i);
  Array.from(root.querySelectorAll('#m-list button,#m-jobs button')).forEach((btn,j)=>btn.setAttribute('aria-pressed',String(i===j)));
@@ -507,10 +508,13 @@ async function sync(obj){
  rows.push(...x.rows);
  if(x.rows.some(r=>['product','video'].includes(r.kind))){
  const prior=data[idx]?.model,initial=rows.length===x.rows.length;
- data.splice(3,Infinity,...rows.filter(r=>r.kind==='product').map(r=>({...r,count:0,cuts:[],title:'Segmind 원본'})));
+ data.splice(3,Infinity,...rows.filter(r=>r.kind==='product').map(r=>({...r,count:0,cuts:[],title:'Segmind 제작 결과'})));
  for(const r of rows.filter(r=>r.kind==='video')){const d=data[r.product];d.cuts.push(r.cut);d.count++;d.model=r.cut.model}
  if(!initial&&data[idx])data[idx].model=prior;
- products();if(x.rows.some(r=>r.kind==='video')&&(initial||!g('words').value))selectProduct(latest())
+ products();
+ const saved=data.findIndex(d=>d.id===sessionStorage.getItem('psw.active'));
+ if(initial&&data.length>3)selectProduct(saved>=3?saved:data.length-1);
+ else if(x.rows.some(r=>r.kind==='video')&&!g('words').value)selectProduct(latest())
  }
  historyView(!!obj)}
  g('status').textContent=x.pending?'Astra가 답변을 준비하고 있습니다…':x.online?'● Astra 6.3 연결됨':'PC 연결 대기';
@@ -526,8 +530,19 @@ async function sync(obj){
 g('target').onchange=()=>selectProduct(Math.max(0,Number(g('target').value)));
 g('edit').onclick=()=>g('facts').hidden=!g('facts').hidden;
 g('new').onclick=()=>{g('form').hidden=!g('form').hidden;g('new').textContent=g('form').hidden?'＋ 새 제품':'닫기';if(!g('form').hidden)g('name').focus()};
-g('form').onsubmit=e=>{e.preventDefault();const name=g('name').value.trim(),url=g('url').value.trim();if(pending||!name||!url)return;sync({kind:'product',id:crypto.randomUUID(),name,url})};
-g('chat').onsubmit=e=>{e.preventDefault();const text=g('words').value.trim();if(!text||pending)return;if(!connected){pass.focus();g('alert').textContent='다시 로그인해 주세요.';return}sync({kind:'message',id:crypto.randomUUID(),text,product:idx,ref:data[idx].id||String(idx),model:g('model').selectedIndex})};
+g('form').onsubmit=e=>{e.preventDefault();const name=g('name').value.trim(),url=g('url').value.trim();if(pending||!name||!url)return;(async()=>{
+ const id=crypto.randomUUID(),model=g('model').selectedIndex;
+ await sync({kind:'product',id,name,url});
+ const i=data.findIndex(d=>d.id===id);
+ if(i>=3){g('model').selectedIndex=model;await sync({kind:'message',id:crypto.randomUUID(),text:'[제작안 준비] 등록한 제품을 처음부터 조사하고 광고를 기획해 주세요. 기획에 어울리는 길이와 비율로 제작안을 준비해 주세요.',product:i,ref:id,model})}
+ })()};
+g('chat').onsubmit=e=>{e.preventDefault();const text=g('words').value.trim();if(!text||pending)return;if(!connected){pass.focus();g('alert').textContent='다시 로그인해 주세요.';return}const v=text.replace(/\s+/g,'');
+ if(!/(기획만|먼저보|프롬프트만|하지마|지말|생성금지|만들지|아직|답변만|기획해|분석만)/.test(v)&&/(만들|뽑아|제작|영상생성|광고생성|올려|진행해|생성해|만드세요|실행해)/.test(v)){
+ if(idx<3&&data.length===4)selectProduct(3);
+ if(idx<3){alert('작업할 제품을 선택하거나 새 제품을 등록해 주세요.');return}
+ g('plan').click();return
+ }
+ sync({kind:'message',id:crypto.randomUUID(),text,product:idx,ref:data[idx].id||String(idx),model:g('model').selectedIndex})};
 let composing=false;
 g('words').addEventListener('compositionstart',()=>{composing=true});
 g('words').addEventListener('compositionend',()=>{composing=false;grow()});
@@ -566,42 +581,50 @@ let seenUsage=false,usageSeq=0;
  let loadNo=0,clipURL='',selected=null;
 const engine=i=>g('model').options[i].textContent;
 async function playClip(c,v,id){
- const meta=g('meta'),parts=[];let i=0;
+ const meta=g('meta'),parts=[];let i=0;if(c.edited)c.parts=c.finalParts;
  try{
  async function next(){
  while(i<c.parts&&id===loadNo){
  const piece=i++;meta.textContent='원본 불러오는 중 · '+(piece+1)+' / '+c.parts;
- const x=await api('clip',{code:room,job_id:c.job,piece});parts[piece]=Uint8Array.from(atob(x.data),ch=>ch.charCodeAt(0))
+ const x=await api('clip',{code:room,job_id:c.job,piece:c.edited?-1-piece:piece});parts[piece]=Uint8Array.from(atob(x.data),ch=>ch.charCodeAt(0))
  }}
  await Promise.all([next(),next(),next(),next()]);
  if(id!==loadNo)return;
  clipURL=URL.createObjectURL(new Blob(parts,{type:'video/mp4'}));v.src=clipURL;
- meta.textContent=engine(c.model)+' · '+c.label+' · 원본 ';
- const a=elem('a','저장 ↓');a.href=clipURL;a.download=c.job+'.mp4';meta.append(a)
+ meta.textContent=engine(c.model)+' · '+c.label+(c.edited?' · 완성본 ':' · 원본 ');
+ const a=elem('a','저장 ↓');a.href=clipURL;a.download=c.job+(c.edited?'-final':'-raw')+'.mp4';meta.append(a)
  }catch{if(id===loadNo){meta.textContent='원본 연결 지연 ';const b=elem('button','다시 열기','lite');b.onclick=output;meta.append(b)}}
 }
 g('plan').onclick=async()=>{
  if(idx<3){alert('새 제품을 등록하거나 작업 중인 제품을 선택해 주세요.');return}
  if(pending||!connected){alert('대화 연결 후 다시 눌러 주세요.');return}
  const f=g('words'),brief=f.value.trim(),id=crypto.randomUUID();
- const text='[제작안 준비] '+brief+'\n이 제품의 대화와 요청을 반영해 제출용 광고안을 작성하세요. 지정한 길이 우선, 없으면 기획에 맞게 4~30초 정수 선택. 한국어 요약 후 아래 JSON 하나를 완성하세요. prompt에는 실제 생성 지시문 전체를 씁니다. 결제는 웹에서 합니다.\n{"source":"'+id+'","duration":초,"aspect_ratio":"9:16 또는 16:9","prompt":"..."}';
+ const text='[제작안 준비] '+(brief||'최근 요청과 기획을 반영해 주세요.');
  if(text.length>350){alert('긴 요청은 채팅으로 먼저 전송하고 제작안 준비를 눌러 주세요.');return}
  await sync({kind:'message',text,id,product:idx,ref:data[idx].id,model:g('model').selectedIndex});
  if(rows.some(r=>r.id===id)&&f.value.trim()===brief){f.value='';grow()}
 };
 function planButton(r,body){
- if(r.kind==='video'){const b=elem('button','원본 보기','lite');b.onclick=()=>{selectProduct(r.product);ver=data[idx].cuts.findIndex(c=>c.job===r.job)+1;output();showMedia()};body.append(b);return}
+ if(r.kind==='video'){const b=elem('button',r.cut.finalParts?'완성본과 원본 보기':'원본 보기','lite');b.onclick=()=>{selectProduct(r.product);const j=data[idx].cuts.findIndex(c=>c.job===r.job)+1;if(ver!==j){ver=j;output()}showMedia()};body.append(b);return}
  if(r.kind!=='reply')return;
  const src=rows.find(x=>x.kind==='message'&&x.text.startsWith('[제작안 준비]')&&r.text.includes(x.id));if(!src)return;
  let q={};
  try{q=JSON.parse(r.text.slice(r.text.indexOf('{'),r.text.lastIndexOf('}')+1))}catch{}
+ if(q.prompt)body.append(elem('div',engine(src.model)+' · '+q.duration+'초 · '+q.aspect_ratio+' · '+(q.title||data[src.product].name)));
  const used=rows.some(x=>x.job===src.id);
  const b=elem('button',used?'접수된 제작안':target(src.product)+' · 제작안 검토','lite');b.disabled=used;
  b.onclick=()=>{
  selected={source_id:src.id,reply_id:r.id};
  g('for').textContent=target(src.product);g('engine').textContent=engine(src.model)+' · 오디오 포함';
  g('sec').value=q.duration||'';g('ratio').replaceChildren(...(src.model?['9:16','16:9']:['9:16','16:9','1:1','4:3','3:4','21:9']).map(v=>new Option(v,v)));
- g('ratio').value=q.aspect_ratio||'';g('script').value=q.prompt||'';g('links').value='';g('photo').hidden=!!src.model;
+ g('ratio').value=q.aspect_ratio||'';g('script').value=(r.anchor||'')+(q.prompt||'');g('links').value=src.model?'':((Array.isArray(q.images)&&q.images.length?q.images:r.photos||[]).filter(x=>typeof x==='string'&&x.startsWith('https://')).slice(0,3).join('\n'));g('photo').hidden=!!src.model;
+ let preview=document.getElementById('psw-image-preview');
+ if(!preview){preview=document.createElement('div');preview.id='psw-image-preview';g('photo').after(preview)}
+ preview.replaceChildren();
+ if(!src.model&&g('links').value){
+ const pic=new Image();pic.referrerPolicy='no-referrer';pic.width=80;pic.height=80;pic.style.objectFit='contain';pic.src=g('links').value.split(/\s+/)[0];
+ preview.append(pic,elem('div','첫 참조 사진 · 실제 제품과 일치하는지 확인해 주세요.'))}
+ 
  g('pay').disabled=false;g('warn').textContent=q.prompt?'':'제출 내용을 직접 확인하고 채워 주세요.';g('order').showModal()
  };body.append(b)
 }
