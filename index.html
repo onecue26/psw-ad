@@ -538,6 +538,7 @@ g('form').onsubmit=e=>{e.preventDefault();const name=g('name').value.trim(),url=
  })()};
 g('chat').onsubmit=e=>{e.preventDefault();const text=g('words').value.trim();if(!text||pending)return;if(!connected){pass.focus();g('alert').textContent='다시 로그인해 주세요.';return}const previous=rows.at(-1);
  if(previous?.question&&/^(응|네|예|좋아|좋아요|그래|진행|진행해|진행해주세요|승인|만들어줘|생성해줘|해줘|시작해|ㅇㅇ)[.!~]*$/.test(text.replace(/\s+/g,''))){
+ if(idx<3&&data.length===4&&previous.product===3&&previous.orderSpec.model===g('model').selectedIndex)selectProduct(3);
  if(previous.product!==idx||previous.orderSpec.model!==g('model').selectedIndex){alert('제작안과 현재 선택한 제품 또는 모델이 다릅니다. 제작안을 다시 확인해 주세요.');return}
  const marked='[확인 '+previous.id+'] '+text;
  sync({kind:'message',id:crypto.randomUUID(),text:marked,product:idx,ref:data[idx].id,model:g('model').selectedIndex}).then(()=>{if(rows.some(r=>r.text===marked)&&g('words').value.trim()===text){g('words').value='';grow()}});
