@@ -262,6 +262,37 @@ body #mochi-play:not([hidden]){display:flex;flex-direction:column;height:var(--a
 <details id="m-detail"><summary>실제 제출 프롬프트 · 참조 사진</summary><div id="m-ref" class="m-row"></div><div id="m-prompt" class="detail"></div></details>
 </div>
 </div>
+<style id="psw-theme">/* Load after all legacy component styles, including styles inside the body. */
+:root{color-scheme:light;--psw-ink:#22212d;--psw-dim:#676678;--psw-accent:#6745e9;--psw-canvas:#f2f2f6;--psw-panel:#fff;--psw-soft:#f6f6f9;--psw-line:#e6e5ed;--psw-tint:#f1edff;--psw-compose:#faf8ff;--psw-select:#fff;--psw-select-ink:#271945;--psw-hint:#635582;--psw-caret:#241c38;--psw-send:#6039cf}
+body{background:var(--psw-canvas)}
+#mochi-play{--paper:var(--psw-panel);--ink:var(--psw-ink);--dim:var(--psw-dim);--soft:var(--psw-soft);--line:var(--psw-line);--plum:var(--psw-accent);--tint:var(--psw-tint)}
+#mochi-play #m-chat{background:var(--psw-compose);color:var(--ink)}
+#mochi-play #m-chat #m-words{
+ color:var(--ink);background-color:var(--psw-compose);caret-color:var(--psw-caret);
+ -webkit-text-fill-color:currentColor;-webkit-text-security:none;opacity:1;
+}
+#mochi-play #m-chat #m-words::placeholder{color:var(--psw-hint);-webkit-text-fill-color:currentColor;opacity:1}
+#mochi-play #m-chat :is(#m-target,#m-model){background:var(--psw-select);color:var(--psw-select-ink);-webkit-text-fill-color:currentColor}
+#mochi-play #m-chat button.send{color:#fff;background:var(--psw-send)}
+@media(prefers-color-scheme:dark){
+ :root{color-scheme:dark;--psw-ink:#f5f5fa;--psw-dim:#b8bbcb;--psw-accent:#b9a3ff;--psw-canvas:#1e1f26;--psw-panel:#1e1f26;--psw-soft:#292b35;--psw-line:#505363;--psw-tint:#3c3453;--psw-compose:#292b35;--psw-select:#343642;--psw-select-ink:var(--psw-ink);--psw-hint:var(--psw-dim);--psw-caret:#fff;--psw-send:#7047e8}
+ #gate{background:var(--psw-soft);color:var(--psw-ink);border-color:var(--psw-line)}
+ #gate b,#mochi-play #m-msg .reply strong,#mochi-play a,#mochi-play summary{color:var(--psw-accent)}
+ #gate p,#mochi-play #m-status,#mochi-play .detail{color:var(--psw-dim)}
+ #login-note{color:#ffb8bd}
+ #gate input,#mochi-play :is(input,select,option,optgroup){color:var(--psw-ink);background:var(--psw-select);border-color:var(--psw-line);caret-color:var(--psw-caret);-webkit-text-fill-color:currentColor}
+ #gate input::placeholder,#mochi-play input::placeholder{color:var(--psw-dim);opacity:1;-webkit-text-fill-color:currentColor}
+ #gate input:focus{outline-color:var(--psw-accent)}
+ #gate button,#mochi-play .solid{background:var(--psw-send);color:white}
+ #mochi-play #m-chat:focus-within{border-color:var(--psw-accent)}
+ #mochi-play .list .thumb{background:var(--psw-select);color:var(--psw-ink)}
+ #mochi-play .list button strong,#mochi-play .switch button[aria-pressed=true],#mochi-play #m-msg .reply>div,#mochi-play #m-msg .me{color:var(--psw-ink)}
+ #mochi-play .list button[aria-pressed=true]{background:var(--psw-tint)}
+ #mochi-play button:disabled,#gate button:disabled{opacity:1;color:var(--psw-dim);background:var(--psw-select)}
+ #mochi-play :is(button,select,a,summary,input):focus-visible,#gate button:focus-visible{outline:2px solid var(--psw-accent);outline-offset:2px}
+ #mochi-play #m-chat #m-words::selection,#mochi-play ::selection,#gate ::selection{background:#b9a3ff;color:#1e1f26;-webkit-text-fill-color:#1e1f26}
+}
+</style>
 <script>
 (()=>{
 const root=document.getElementById('mochi-play'),g=id=>root.querySelector('#m-'+id);
@@ -421,7 +452,13 @@ g('edit').onclick=()=>g('facts').hidden=!g('facts').hidden;
 g('new').onclick=()=>{g('form').hidden=!g('form').hidden;g('new').textContent=g('form').hidden?'＋ 새 제품':'닫기';if(!g('form').hidden)g('name').focus()};
 g('form').onsubmit=e=>{e.preventDefault();const name=g('name').value.trim(),url=g('url').value.trim();if(pending||!name||!url)return;sync({kind:'product',id:crypto.randomUUID(),name,url})};
 g('chat').onsubmit=e=>{e.preventDefault();const text=g('words').value.trim();if(!text||pending)return;if(!connected){pass.focus();g('alert').textContent='다시 로그인해 주세요.';return}sync({kind:'message',id:crypto.randomUUID(),text,product:idx,ref:data[idx].id||String(idx),model:g('model').selectedIndex})};
-g('words').onkeydown=e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing){e.preventDefault();g('chat').requestSubmit()}};
+let composing=false;
+g('words').addEventListener('compositionstart',()=>{composing=true});
+g('words').addEventListener('compositionend',()=>{composing=false;grow()});
+g('words').onkeydown=e=>{
+ if(composing||e.isComposing||e.keyCode===229||e.key!=='Enter'||e.shiftKey)return;
+ e.preventDefault();if(!e.repeat)g('chat').requestSubmit()
+};
 g('model').onchange=()=>data[idx].model=g('model').selectedIndex;
 function output(){result();g('title').textContent=target(idx)+'　/　'+g('title').textContent}
 g('version').onchange=()=>{ver=Number(g('version').value);output()};
