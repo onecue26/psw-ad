@@ -274,7 +274,10 @@ body #mochi-play:not([hidden]){display:flex;flex-direction:column;height:var(--a
  #mochi-play .upload-card button{padding:4px 8px}
  #mochi-play #m-mediaView{margin:auto;max-width:94vw;max-height:93dvh;background:var(--paper);color:var(--ink);border:1px solid var(--line);border-radius:14px}
  #m-mediaView::backdrop{background:#080911bb}#m-mediaBody :is(img,video){max-width:84vw;max-height:74dvh;display:block}
- #mochi-play #m-chat{grid-template-columns:minmax(0,1fr) minmax(0,1.18fr)}
+ #mochi-play #m-chat{grid-template-columns:repeat(2,minmax(0,1fr));align-items:center}
+ #mochi-play #m-chat :is(.tagline,.m-row){display:flex;flex-wrap:nowrap;align-items:center;gap:6px;min-width:0}
+ #mochi-play #m-chat :is(#m-target,#m-model){flex:1 1 0;width:0;min-width:0;max-width:none;height:44px;box-sizing:border-box;margin:0}
+ #mochi-play #m-chat :is(#m-attach,button.send){flex:0 0 44px;width:44px;height:44px;padding:0;margin:0;display:grid;place-items:center;box-sizing:border-box}
  </style><div id="psw-actions"><button type="button" class="lite" id="m-plan">제작안 준비</button><span>유료 확인 직후 ‘응’ 또는 버튼으로 1편 결제</span></div>
  <dialog id="m-order"><form id="m-buy">
  <strong id="m-for"></strong><div id="m-engine"></div>
