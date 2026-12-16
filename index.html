@@ -695,18 +695,23 @@ g('mediaView').onclose=()=>{g('mediaBody').dataset.id='';g('mediaBody').replaceC
 let loadNo=0,clipURL='',selected=null;
 const engine=i=>g('model').options[i].textContent;
 async function playClip(c,v,id){
- const meta=g('meta'),parts=[];let i=0;if(c.edited)c.parts=c.finalParts;
+ const meta=g('meta'),parts=[];let i=0;if(c.edited)c.parts=c.voicePreview?c.voiceParts:c.finalParts;
  try{
  async function next(){
  while(i<c.parts&&id===loadNo){
  const piece=i++;meta.textContent='원본 불러오는 중 · '+(piece+1)+' / '+c.parts;
- const x=await api('clip',{code:room,job_id:c.job,piece:c.edited?-1-piece:piece});parts[piece]=Uint8Array.from(atob(x.data),ch=>ch.charCodeAt(0))
+ const x=await api('clip',{code:room,job_id:c.job,piece:c.voicePreview?-1001-piece:c.edited?-1-piece:piece});parts[piece]=Uint8Array.from(atob(x.data),ch=>ch.charCodeAt(0))
  }}
  await Promise.all([next(),next(),next(),next()]);
  if(id!==loadNo)return;
  clipURL=URL.createObjectURL(new Blob(parts,{type:'video/mp4'}));v.src=clipURL;
  meta.textContent=engine(c.model)+' · '+c.label+(c.edited?' · 완성본 ':' · 원본 ');
- const a=elem('a','저장 ↓');a.href=clipURL;a.download=c.job+(c.edited?'-final':'-raw')+'.mp4';meta.append(a)
+ const a=elem('a','저장 ↓');a.href=clipURL;a.download=c.job+(c.edited?'-final':'-raw')+'.mp4';meta.append(a);if(c.edited&&c.review)meta.append(elem('div',c.voicePreview?'로컬 내레이션 · 발화 자막 · 엔드카드':c.review));
+ if(c.edited&&c.voiceParts){
+ const alt=elem('button',c.voicePreview?'기존 편집본 보기':'내레이션 추가본 보기','lite');
+ alt.onclick=()=>{if(c.voicePreview){output();return}v.pause();URL.revokeObjectURL(clipURL);v.removeAttribute('src');v.load();playClip({...c,voicePreview:true},v,++loadNo)};
+ meta.append(alt)
+ }
  }catch{if(id===loadNo){meta.textContent='원본 연결 지연 ';const b=elem('button','다시 열기','lite');b.onclick=output;meta.append(b)}}
 }
 g('plan').onclick=async()=>{if(files.length)return postFiles(true);
@@ -739,6 +744,9 @@ function planButton(r,body){
  const pic=new Image();pic.referrerPolicy='no-referrer';pic.width=80;pic.height=80;pic.style.objectFit='contain';pic.src=g('links').value.split(/\s+/)[0];
  preview.append(pic,elem('div','첫 참조 사진 · 실제 제품과 일치하는지 확인해 주세요.'))}
  
+ let soundInfo=document.getElementById('m-audioInfo');
+ if(!soundInfo){soundInfo=elem('div','');soundInfo.id='m-audioInfo';g('engine').after(soundInfo)}
+ soundInfo.textContent=q.mute===true?'내레이션 제외 · 엔드카드':'내레이션 · '+(q.voice||q.copy||q.title||data[src.product].name)+' / 발화 자막 · 엔드카드';
  g('pay').disabled=false;g('warn').textContent=q.prompt?'':'제출 내용을 직접 확인하고 채워 주세요.';g('order').showModal()
  };body.append(b)
 }
