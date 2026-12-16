@@ -220,7 +220,15 @@ body #mochi-play:not([hidden]){display:flex;flex-direction:column;height:var(--a
 @container(max-width:510px){#mochi-play .list{grid-template-columns:1fr}#mochi-play .list button{padding:7px 10px}#mochi-play .list strong{display:inline;margin-right:8px}#mochi-play .thumb{height:34px;flex-basis:32px}#mochi-play .mini{height:27px;width:16px}#mochi-play .mini:after{top:6px;left:3px;width:10px;height:10px}#mochi-play .ask textarea,#mochi-play .form input{font-size:16px}}
 @media(pointer:coarse){#mochi-play :is(button,select,summary){min-height:44px}#mochi-play .send{width:44px}}
 </style>
-<div class="m-row m-top"><div class="word"><span class="mascot"></span>PSW ad</div><span class="sub">광고 스튜디오</span><span class="demo">Astra 6.3</span><button type="button" class="mode-toggle" aria-label="다크모드로 전환"><span aria-hidden="true">☾</span><span>다크모드</span></button><button id="exit" hidden>로그아웃</button><button class="lite" id="m-share">주소 복사</button><button id="mobile-latest" class="lite">최신 결과</button></div>
+<div class="m-row m-top"><div class="word"><span class="mascot"></span>PSW ad</div><span class="sub">광고 스튜디오</span><span class="demo">Astra 6.3</span><button type="button" class="mode-toggle" aria-label="다크모드로 전환"><span aria-hidden="true">☾</span><span>다크모드</span></button><button id="exit" hidden>로그아웃</button><button class="lite" id="m-share">주소 복사</button><button id="mobile-latest" class="lite">최신 결과</button><details id="meter"><summary id="m-total">총사용액 조회 중</summary><section>PSW 제작 내역 · 한국 시간 · USD<br>Segmind에서 확인된 비용만 합산합니다.<div id="m-ledger"></div></section></details><style>
+ #mochi-play #meter{position:relative;font-size:13px;flex:none;color:var(--ink);margin-left:5px}
+ #mochi-play #meter summary{cursor:pointer;padding:8px 11px;border-radius:12px;border:1px solid var(--line);background:var(--soft);font-weight:700;display:flex;align-items:center;gap:6px}
+ #meter summary:after{content:"⌄"}#meter[open] summary:after{content:"⌃"}
+ #mochi-play #meter section{position:absolute;right:0;top:calc(100% + 6px);z-index:1001;width:min(390px,94vw);max-height:70dvh;overflow:auto;box-shadow:0 12px 48px #12102d33;background:var(--psw-panel);color:var(--ink);border:1px solid var(--line);border-radius:16px;padding:16px;white-space:normal;line-height:1.55}
+ #meter article{border-top:1px solid var(--line);padding:11px 0}#meter article strong{float:right}#meter time{display:block;color:var(--dim);font-size:12px}
+ #meter section>div{margin-top:8px}
+ @media(max-width:730px){#mochi-play .m-top{flex-wrap:wrap;gap:4px;padding:5px 8px}#mochi-play .m-top .demo{display:none}#mochi-play #meter{font-size:11px;margin-left:auto}#mochi-play #meter summary{padding:5px}#mochi-play #meter section{right:0;top:calc(100% + 4px)}#mochi-play .m-top #exit,#mochi-play .m-top #mobile-latest{padding:5px;font-size:12px}}
+ </style></div>
 <style>
 #mochi-play #m-chat{margin:12px 16px;padding:14px;border:2px solid #7952db;background:#faf8ff;color:#241c38;box-shadow:0 4px 16px #6436c417}
 #mochi-play #m-chat label{font-size:17px;font-weight:750}
@@ -494,6 +502,7 @@ async function sync(obj){
  if(!res.ok)throw Error(String(res.status));
  const x=await res.json();sessionStorage.setItem('psw.session',room);
  connected=true;
+ if(!seenUsage||x.rows.some(r=>['render','video'].includes(r.kind)))usage();
  if(x.rows.length){
  rows.push(...x.rows);
  if(x.rows.some(r=>['product','video'].includes(r.kind))){
@@ -530,7 +539,31 @@ g('model').onchange=()=>data[idx].model=g('model').selectedIndex;
 function output(){result();g('title').textContent=target(idx)+'　/　'+g('title').textContent}
 g('version').onchange=()=>{ver=Number(g('version').value);output()};
 Array.from(g('switch').children).forEach((btn,i)=>btn.onclick=()=>{final=Boolean(i);output()});
-let loadNo=0,clipURL='',selected=null;
+let seenUsage=false,usageSeq=0;
+ const meter=document.getElementById('meter');
+ const usd=n=>'$'+Number(n).toFixed(4);
+ async function usage(){
+  const seq=++usageSeq;
+  try{
+   const x=await api('usage',{code:room});if(seq!==usageSeq)return;
+   const ledger=g('ledger');ledger.replaceChildren();
+   const count=x.items.filter(j=>j.cost==null).length;
+   g('total').textContent='총사용액 '+usd(x.total)+(count?' *':'');
+   if(!x.items.length)ledger.append(elem('div','아직 PSW에서 제작한 내역이 없습니다.'));
+   if(count)ledger.append(elem('div','* 비용 미확인 '+count+'건 제외'));
+   for(const j of x.items){
+    const card=elem('article','');
+    const stamp=new Date(j.created).toLocaleString('ko-KR',{timeZone:'Asia/Seoul',hour12:false});
+    card.append(elem('time',stamp+' · '+(data[j.product]?target(j.product):'제품 '+(j.product-2))),elem('strong',j.cost==null?'확인 중':usd(j.cost)),elem('span','Segmind · '+engine(j.model)+' · '+j.seconds+'초'),elem('div',({done:'완료',queued:'접수',sending:'전송 중',poll:'제작 중',failed:'실패',check:'확인 필요',rejected:'제출 거절'})[j.state]||j.state));
+    ledger.append(card)
+   }
+   seenUsage=true
+  }catch{g('total').textContent='사용액 재조회';g('ledger').textContent='잠시 후 다시 펼쳐 주세요.'}
+ }
+ meter.ontoggle=()=>{if(meter.open)usage()};
+ document.addEventListener('click',e=>{if(!meter.contains(e.target))meter.open=false});
+ document.addEventListener('keydown',e=>{if(e.key==='Escape')meter.open=false});
+ let loadNo=0,clipURL='',selected=null;
 const engine=i=>g('model').options[i].textContent;
 async function playClip(c,v,id){
  const meta=g('meta'),parts=[];let i=0;
