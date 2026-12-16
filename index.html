@@ -49,6 +49,30 @@
 #mochi-play #m-msg .reply>div{display:block;width:100%;min-width:0;overflow-wrap:anywhere;white-space:pre-wrap;line-height:1.65}
 #mochi-play #m-msg .reply strong{display:block;color:#6039cf;margin-bottom:4px}
 #mochi-play #m-msg .me{flex:none;overflow-wrap:anywhere}
+</style><style id="psw-columns">
+#mochi-play .work{grid-template-columns:minmax(0,1.12fr) minmax(0,1fr);grid-template-areas:"result talk"}
+#mochi-play #result{grid-area:result;border:0;border-right:1px solid var(--line);min-width:0}
+#mochi-play #talk{grid-area:talk;gap:10px;min-width:0}
+#mochi-play #m-msg{height:clamp(150px,calc(100dvh - 595px),395px)}
+#mochi-play #m-chat{margin:0;padding:10px;gap:7px}
+#mochi-play #m-words{min-height:62px;height:66px}
+#mochi-play #m-chat label{font-size:14px}
+#mochi-play #m-jobs:empty{display:none}
+#mochi-play #m-jobs:not(:empty){border-top:1px solid var(--line);padding-top:12px}
+#mochi-play #exit{margin:0}
+#mochi-play #m-share{margin-left:0}
+#mochi-play .demo{margin-right:auto}
+#mochi-play #m-chat .tagline{min-width:0}
+#mochi-play #m-chat .tagline select{max-width:80%}
+@container(max-width:730px){
+#mochi-play .work{grid-template-columns:minmax(0,1fr);grid-template-areas:"talk" "result"}
+#mochi-play #result{border:0;border-top:1px solid var(--line)}
+#mochi-play #m-msg{height:clamp(142px,30dvh,290px)}
+#mochi-play #m-list{display:flex;overflow-x:auto}
+#mochi-play #m-list button{min-width:175px;flex:0 0 175px}
+#mochi-play .m-top{gap:5px}
+#mochi-play .demo{display:none}
+}
 </style></head><body><style id="psw-auth-screen">
 #mochi-play[hidden],#gate[hidden]{display:none!important}
 #gate{margin:clamp(40px,16vh,180px) auto;width:min(410px,94%);padding:32px;box-sizing:border-box;background:white;color:#221a37;border:1px solid #e6e1f0;border-radius:24px;box-shadow:0 16px 60px #35167a0d;font:16px/1.5 system-ui,sans-serif}
@@ -137,7 +161,7 @@
 @container(max-width:510px){#mochi-play .list{grid-template-columns:1fr}#mochi-play .list button{padding:7px 10px}#mochi-play .list strong{display:inline;margin-right:8px}#mochi-play .thumb{height:34px;flex-basis:32px}#mochi-play .mini{height:27px;width:16px}#mochi-play .mini:after{top:6px;left:3px;width:10px;height:10px}#mochi-play .ask textarea,#mochi-play .form input{font-size:16px}}
 @media(pointer:coarse){#mochi-play :is(button,select,summary){min-height:44px}#mochi-play .send{width:44px}}
 </style>
-<div class="m-row m-top"><div class="word"><span class="mascot"></span>PSW ad</div><span class="sub">광고 스튜디오</span><span class="demo">Astra 6.3</span><button class="lite" id="m-share">주소 복사</button><a class="m-go" href="#result">결과 보기 ↓</a></div>
+<div class="m-row m-top"><div class="word"><span class="mascot"></span>PSW ad</div><span class="sub">광고 스튜디오</span><span class="demo">Astra 6.3</span><button id="exit" hidden>로그아웃</button><button class="lite" id="m-share">주소 복사</button><a class="m-go" href="#result">결과 보기 ↓</a></div>
 <style>
 #mochi-play #m-chat{margin:12px 16px;padding:14px;border:2px solid #7952db;background:#faf8ff;color:#241c38;box-shadow:0 4px 16px #6436c417}
 #mochi-play #m-chat label{font-size:17px;font-weight:750}
@@ -150,23 +174,23 @@
 #mochi-play #m-chat .send{width:auto;height:44px;border-radius:11px;padding:0 19px;font-size:16px;font-weight:700;color:white;background:#6039cf}
 #mochi-play #m-alert:not(:empty){padding:10px 18px;font-size:15px}
 </style><div class="projects">
-<form id="m-chat" class="ask"><label for="m-words">Astra 6.3에 메시지 입력</label>
-<div class="tagline"><small>요청 대상</small><select id="m-target" aria-label="요청할 제품"></select></div><textarea rows="2" id="m-words" maxlength="350" aria-label="제작 요청" placeholder="여기에 메시지를 입력하세요"></textarea>
-<div class="m-row"><select aria-label="영상 모델 선택" id="m-model"><option>Seedance 2.5 · 480p Draft</option><option>MAGI-2 · 1080p</option></select><button class="solid push send" aria-label="요청 보내기">보내기 ↑</button></div>
-</form><button id="exit" hidden>로그아웃</button><div id="m-alert"  role="status"></div><input hidden readonly id="m-link" aria-label="공유용 링크">
+<div id="m-alert"  role="status"></div><input hidden readonly id="m-link" aria-label="공유용 링크">
 <div class="m-row"><span class="label">제품별 작업함</span><small id="m-count"></small><button id="m-new" class="solid push">＋ 새 제품</button></div>
 <form class="form" id="m-form" hidden>
 <label>제품명<input id="m-name" placeholder="예) 신제품명" required maxlength="50"></label>
 <label>제품 홈페이지<input id="m-url" type="text" placeholder="https://…" inputmode="url" required maxlength="240"></label>
 <button class="solid">공용 대화에 추가</button>
 </form>
-<div id="m-list" class="list"></div>
+<div id="m-list" class="list"></div><div id="m-jobs" class="list"></div>
 </div>
 <div class="work">
 <div class="chat" id="talk">
 <div class="m-row"><span class="label">공용 대화</span><span id="m-status">연결 중</span><button class="push lite" id="m-edit">제품 정보</button></div>
 <small>psw ad · 하나의 대화로 계속 작업합니다</small><div id="m-facts" hidden class="sub"></div>
-<div id="m-msg" class="msgs" aria-live="polite"></div>
+<div id="m-msg" class="msgs" aria-live="polite"></div><form id="m-chat" class="ask"><label for="m-words">Astra 6.3에 메시지 입력</label>
+<div class="tagline"><small>요청 대상</small><select id="m-target" aria-label="요청할 제품"></select></div><textarea rows="2" id="m-words" maxlength="350" aria-label="제작 요청" placeholder="여기에 메시지를 입력하세요"></textarea>
+<div class="m-row"><select aria-label="영상 모델 선택" id="m-model"><option>Seedance 2.5 · 480p Draft</option><option>MAGI-2 · 1080p</option></select><button class="solid push send" aria-label="요청 보내기">보내기 ↑</button></div>
+</form>
 
 <small>참여자는 같은 대화와 제품을 봅니다. 현재 기획 대화만 연결되며 영상 결제는 실행되지 않습니다.</small>
 </div>
@@ -245,13 +269,13 @@ gate.onsubmit=async e=>{
  const result=await api('login',{login_id:document.getElementById('login-id').value.trim(),passphrase:pass.value});
  pass.value='';
  if(!result.token){note.textContent=result.locked?'5분 후 다시 시도해 주세요.':'아이디 또는 비밀번호를 확인해 주세요.';return}
- room=result.token;note.textContent='';await sync();if(connected){window.scrollTo(0,0);g('words').focus({preventScroll:true})}
+ room=result.token;note.textContent='';await sync();if(connected){root.querySelector('#talk').scrollIntoView({block:'nearest'})}
  }catch{note.textContent='연결을 확인하고 다시 시도해 주세요.'}finally{btn.disabled=false}
 };
 exit.onclick=async()=>{const prev=room;room='';sessionStorage.removeItem('psw.session');root.hidden=true;try{await api('logout',{code:prev})}finally{location.reload()}};
 g('share').onclick=async()=>{await navigator.clipboard.writeText(location.origin+location.pathname);g('alert').textContent='주소를 복사했습니다. 로그인 정보는 공유되지 않습니다.'};
 root.querySelectorAll('.m-go').forEach(link=>link.onclick=e=>{e.preventDefault();root.querySelector(link.hash).scrollIntoView({behavior:'smooth'})});
-const num=i=>String(i+1).padStart(3,'0');
+const num=i=>i<3?'예시 '+(i+1):(i-2)+'번';
 const target=i=>num(i)+' · '+data[i].name;
 const msg=g('msg');
 function historyView(force){
@@ -260,14 +284,14 @@ function historyView(force){
  if(!rows.length)msg.append(elem('div',connected?'첫 요청을 입력하세요.':'공용 대화를 불러옵니다.','msg-note'));
  for(const r of rows){
  const box=elem('div','',r.kind==='reply'?'reply':'me'),body=elem('div','');
- body.append(elem('strong',r.kind==='reply'?'✦ Astra 6.3':r.kind==='product'?'제품 등록':r.kind==='app'?'Codex 앱':target(r.product),'tag'),elem('div',r.kind==='product'?r.name+' · '+r.url:r.text));box.append(body);msg.append(box)}
+ body.append(elem('strong',r.kind==='reply'?'✦ Astra 6.3':r.kind==='product'?num(data.findIndex(p=>p.id===r.id))+' · 제품 등록':r.kind==='app'?'Codex 앱':(r.product<3?'공용 대화':target(r.product)),'tag'),elem('div',r.kind==='product'?r.name+' · '+r.url:r.text));box.append(body);msg.append(box)}
  msg.scrollTop=bottom?msg.scrollHeight:top
 }
 function selectProduct(i){
  idx=i;ver=1;final=true;
  
- g('target').value=String(i);
- Array.from(g('list').children).forEach((btn,j)=>btn.setAttribute('aria-pressed',String(i===j)));
+ g('target').value=String(i<3?-1:i);
+ Array.from(root.querySelectorAll('#m-list button,#m-jobs button')).forEach((btn,j)=>btn.setAttribute('aria-pressed',String(i===j)));
  g('facts').textContent=target(i)+' · '+data[i].url;g('detail').open=false;
  g('model').selectedIndex=data[i].model||0;
  result();
@@ -275,17 +299,17 @@ function selectProduct(i){
  g('empty').textContent=target(i)+' · 아직 제작 결과가 없습니다.';
 }
 function products(){
- g('list').replaceChildren();g('target').replaceChildren();g('count').textContent=data.length+'개';
+ g('list').replaceChildren();g('target').replaceChildren();g('jobs').replaceChildren();g('target').append(new Option('공용 대화','-1'));g('count').textContent='새 작업 '+(data.length-3)+'개';
  data.forEach((p,i)=>{
   const btn=elem('button',''),thumb=elem('span','','thumb'),text=elem('div','');
   if(p.count){const im=elem('img','');im.src=p.cuts[0].images[0];im.alt='';thumb.append(im)}else thumb.textContent='＋';
-  text.append(elem('small',num(i)+'　·　'+(p.count?'예시 · '+p.count+'개 버전':'기획 전')),elem('strong',p.name));
+  text.append(elem('small',num(i)+'　·　'+(p.count?p.count+'개 버전':'기획 전')),elem('strong',p.name));
   btn.append(thumb,text);
   btn.setAttribute('aria-pressed',String(i===idx));
   btn.onclick=()=>{selectProduct(i);if(root.clientWidth<731)root.querySelector(p.count?'.screen':'.chat').scrollIntoView({block:'start'})};
-  g('list').append(btn);g('target').append(new Option(target(i),String(i)))
+  g(i<3?'list':'jobs').append(btn);if(i>=3)g('target').append(new Option(target(i),String(i)))
  });
- g('target').value=String(idx)
+ g('target').value=String(idx<3?-1:idx)
 }
 async function sync(obj){
  if(!room){g('status').textContent='로그인 필요';return}
@@ -304,7 +328,7 @@ async function sync(obj){
  historyView(!!obj)}
  g('status').textContent=x.pending?'응답 대기 중':x.online?'● Astra 6.3 연결됨':'PC 연결 대기';
  if(obj?.kind==='product'){selectProduct(data.findIndex(p=>p.id===obj.id));g('form').reset();g('form').hidden=true;g('new').textContent='＋ 새 제품'}
- if(obj?.kind==='message'&&g('words').value.trim()===obj.text){g('words').value='';g('msg').scrollIntoView({block:'center'})}
+ if(obj?.kind==='message'&&g('words').value.trim()===obj.text){g('words').value='';g('chat').scrollIntoView({block:'nearest'})}
  if(obj||!gate.hidden)g('alert').textContent=''
  }catch(e){
  if(['401','403'].includes(e.message)){room='';connected=false;sessionStorage.removeItem('psw.session');location.reload()}
@@ -312,7 +336,7 @@ async function sync(obj){
  if(!connected)note.textContent='연결 지연 · 다시 로그인해 주세요.';g('status').textContent='연결 대기'
  }finally{pending=false;enabled(connected)}
 }
-g('target').onchange=()=>selectProduct(Number(g('target').value));
+g('target').onchange=()=>selectProduct(Math.max(0,Number(g('target').value)));
 g('edit').onclick=()=>g('facts').hidden=!g('facts').hidden;
 g('new').onclick=()=>{g('form').hidden=!g('form').hidden;g('new').textContent=g('form').hidden?'＋ 새 제품':'닫기';if(!g('form').hidden)g('name').focus()};
 g('form').onsubmit=e=>{e.preventDefault();const name=g('name').value.trim(),url=g('url').value.trim();if(pending||!name||!url)return;sync({kind:'product',id:crypto.randomUUID(),name,url})};
