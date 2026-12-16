@@ -254,7 +254,7 @@ body #mochi-play:not([hidden]){display:flex;flex-direction:column;height:var(--a
 <div class="chat" id="talk">
 <div class="m-row"><span class="label">공용 대화</span><span id="m-status">연결 중</span><button class="push lite" id="m-edit">제품 정보</button></div>
 <div id="m-facts" hidden class="sub"></div>
-<div id="m-msg" class="msgs" aria-live="polite"></div><div id="m-alert"  role="status"></div><form id="m-chat" class="ask"><label for="m-words">Astra 6.3에 메시지 입력</label>
+<button type="button" hidden id="m-compact"></button><div id="m-msg" class="msgs" aria-live="polite"></div><div id="m-alert"  role="status"></div><form id="m-chat" class="ask"><label for="m-words">Astra 6.3에 메시지 입력</label>
 <div class="tagline"><button type="button" id="m-attach" title="사진·영상 첨부" aria-label="사진·영상 첨부">＋</button><small>요청 대상</small><select id="m-target" aria-label="요청할 제품"></select></div><input hidden type="file" multiple id="m-choose" accept="image/jpeg,image/png,image/webp,video/mp4,video/quicktime,video/webm">
  <div hidden id="m-tray"></div><div id="m-uploadNote" role="status"></div>
  <textarea rows="2" id="m-words" maxlength="350" aria-label="제작 요청" placeholder="Astra에게 메시지 보내기"></textarea>
@@ -304,6 +304,40 @@ body #mochi-play:not([hidden]){display:flex;flex-direction:column;height:var(--a
 <div class="m-row"><span class="label">결과 영상</span><button class="lite" id="latest">최신 결과</button><div class="switch push" id="m-switch"><button aria-pressed="false">원본</button><button aria-pressed="true">완성본</button></div></div>
 <video id="m-scene" controls playsinline preload="metadata" aria-label="선택한 제품 광고"></video>
 <div id="m-empty" class="empty" hidden>아직 제작 결과가 없습니다.</div>
+ <section id="m-progress" hidden>
+ <div class="psw-head"><strong id="m-phase" role="status"></strong><span id="m-elapsed"></span></div>
+ <div id="m-track"><div></div></div><div id="m-steps"><span>조사</span><span>기획</span><span>승인</span><span>생성</span><span>후편집</span><span>등록</span></div>
+ <p id="m-issue" hidden></p>
+ <details id="m-study"><summary id="m-studyLabel">상품 조사 자료</summary><div id="m-evidence"></div></details>
+ </section>
+ <style>
+ #m-progress,#mochi-play #m-compact{--stage:#4382ef;font-size:13px;color:var(--ink)}
+ #m-progress[data-at="3"],#mochi-play #m-compact[data-at="3"]{--stage:#9865f4}
+ #m-progress[data-at="4"],#mochi-play #m-compact[data-at="4"]{--stage:#14acaa}
+ #mochi-play :is(#m-progress,#m-compact)[data-tone="wait"]{--stage:#f1972e}
+ #mochi-play :is(#m-progress,#m-compact)[data-tone="done"]{--stage:#20b487}
+ #mochi-play :is(#m-progress,#m-compact)[data-tone="error"]{--stage:#ef545f}
+ #mochi-play :is(#m-progress,#m-compact)[data-tone="delay"]{--stage:#d4a311}
+ #mochi-play #m-progress{padding:12px 14px;border-radius:14px;background:var(--paper);border:1px solid var(--line);margin-top:-5px;min-width:0}
+ #mochi-play #m-compact{display:none}
+ #mochi-play #m-progress[hidden],#mochi-play #m-compact[hidden]{display:none!important}
+ #m-progress .psw-head,#m-steps{display:flex;align-items:center;justify-content:space-between;gap:6px}
+ #m-phase:before{content:'';display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--stage);margin-right:7px}
+ #m-elapsed,#m-steps{font-variant-numeric:tabular-nums;color:var(--dim);font-size:12px;white-space:nowrap}
+ #m-track{height:4px;border-radius:4px;background:var(--line);margin:10px 0 6px;overflow:hidden}
+ #m-track>div{height:100%;background:var(--stage);width:calc(var(--step)*100% / 6);transition:width .3s}
+ #m-steps .now{color:var(--ink);font-weight:750}
+ #m-issue{border-left:3px solid var(--stage);padding-left:9px;margin:10px 0 0;line-height:1.6}
+ #m-study{border-top:1px solid var(--line);margin-top:10px;padding:0}
+ #m-study summary{cursor:pointer;padding-top:10px;font-weight:650}
+ #m-evidence{display:grid;gap:9px;line-height:1.6;overflow-wrap:anywhere;white-space:pre-line;padding:12px 0 4px;grid-template-columns:minmax(0,1fr)}
+ #m-evidence p{margin:0}
+ #m-evidence a{color:var(--psw-accent);font-size:12px}
+ .psw-photos{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:8px}
+ .psw-photos a{display:grid;gap:4px;text-align:center}
+ #mochi-play .psw-photos img{width:100%;height:98px;object-fit:contain;border-radius:10px;background:white;border:1px solid var(--line)}
+ @media(max-width:730px){#mochi-play #m-compact{display:block;text-align:left;padding:6px 12px;border:0;background:var(--soft);border-left:4px solid var(--stage);flex:none}#mochi-play #m-empty{min-height:90px}}
+ </style>
 <div class="info"><b id="m-title"></b><select id="m-version" class="lite" aria-label="제작 버전"></select></div>
 <small id="m-meta"></small>
 <details id="m-detail"><summary>실제 제출 프롬프트 · 참조 사진</summary><div id="m-ref" class="m-row"></div><div id="m-prompt" class="detail"></div></details>
@@ -381,6 +415,7 @@ const data=[{"name": "유기샘 그래놀라", "url": "https://62sem.com/product
 let idx=0,ver=1,final=true;
 const elem=(tag,s,cls)=>{const e=document.createElement(tag);e.textContent=s;if(cls)e.className=cls;return e};
 function result(){
+ drawStatus();
  const d=data[idx],v=g('scene'),pick=g('version'),oldTime=v.currentTime;
  v.pause();const loadId=++loadNo;if(clipURL){URL.revokeObjectURL(clipURL);clipURL=''}
  for(const k of ['scene','switch','version','detail'])g(k).hidden=!d.count;
@@ -472,7 +507,7 @@ function latest(){
  }
  const modal=document.getElementById('preview'),screen=document.getElementById('result'),work=root.querySelector('.work');
  const showMedia=()=>{
-  if(root.clientWidth<=730&&data[idx].count&&!modal.open){modal.append(screen);modal.showModal()}
+  if(root.clientWidth<=730&&(data[idx].count||idx>=3)&&!modal.open){modal.append(screen);modal.showModal()}
  };
  document.getElementById('back-chat').onclick=()=>modal.close();
  modal.onclose=()=>{g('scene').pause();work.append(screen)};
@@ -522,6 +557,7 @@ async function sync(obj){
  if(!res.ok)throw Error(String(res.status));
  const x=await res.json();sessionStorage.setItem('psw.session',room);
  connected=true;
+ if(x.progress){snapshot=x.progress;received=Date.now();online=x.online;broken=false}
  if(!seenUsage||x.rows.some(r=>['render','video'].includes(r.kind)))usage();
  if(x.rows.length){
  rows.push(...x.rows);
@@ -535,12 +571,13 @@ async function sync(obj){
  if(initial&&data.length>3)selectProduct(saved>=3?saved:data.length-1);
  else if(x.rows.some(r=>r.kind==='video')&&!g('words').value)selectProduct(latest())
  }
- historyView(!!obj)}
+ historyView(!!obj)}drawStatus();
  g('status').textContent=x.pending?'Astra가 답변을 준비하고 있습니다…':x.online?'● Astra 6.3 연결됨':'PC 연결 대기';
  if(obj?.kind==='product'){selectProduct(data.findIndex(p=>p.id===obj.id));g('form').reset();g('form').hidden=true;g('new').textContent='＋ 새 제품'}
  if(obj?.kind==='message'&&g('words').value.trim()===obj.text){g('words').value='';grow();msg.scrollTop=msg.scrollHeight}
  if(obj||!gate.hidden)g('alert').textContent=''
  }catch(e){
+ broken=true;drawStatus();
  if(['401','403'].includes(e.message)){room='';connected=false;sessionStorage.removeItem('psw.session');location.reload()}
  else g('alert').textContent=e.message==='url'?'https://로 시작하는 링크를 입력하세요.':'동기화 지연 · 전송 기록을 먼저 확인해 주세요.';
  if(!connected)note.textContent='연결 지연 · 다시 로그인해 주세요.';g('status').textContent='연결 대기'
@@ -730,6 +767,7 @@ function planButton(r,body){
  let q={};
  try{q=JSON.parse(r.text.slice(r.text.indexOf('{'),r.text.lastIndexOf('}')+1))}catch{}
  if(q.prompt)body.append(elem('div',engine(src.model)+' · '+q.duration+'초 · '+q.aspect_ratio+' · '+(q.title||data[src.product].name)));
+ scenePreview(body,r);
  const used=rows.some(x=>x.job===src.id);
  const b=elem('button',used?'접수된 제작안':target(src.product)+' · 제작안 검토','lite');b.disabled=used;
  b.onclick=()=>{
@@ -739,7 +777,7 @@ function planButton(r,body){
  g('ratio').value=q.aspect_ratio||'';g('script').value=(r.anchor||'')+(q.prompt||'');g('links').value=src.model?'':((Array.isArray(q.images)&&q.images.length?q.images:r.photos||[]).filter(x=>typeof x==='string'&&x.startsWith('https://')).slice(0,3).join('\n'));g('photo').hidden=!!src.model;
  let preview=document.getElementById('psw-image-preview');
  if(!preview){preview=document.createElement('div');preview.id='psw-image-preview';g('photo').after(preview)}
- preview.replaceChildren();
+ preview.replaceChildren();scenePreview(preview,r);
  if(!src.model&&g('links').value){
  const pic=new Image();pic.referrerPolicy='no-referrer';pic.width=80;pic.height=80;pic.style.objectFit='contain';pic.src=g('links').value.split(/\s+/)[0];
  preview.append(pic,elem('div','첫 참조 사진 · 실제 제품과 일치하는지 확인해 주세요.'))}
@@ -755,6 +793,7 @@ g('buy').onsubmit=e=>e.preventDefault();
 g('pay').onclick=async()=>{
  if(!g('buy').reportValidity()||!selected||!connected)return;
  const images=g('links').value.split(/\s+/).filter(Boolean);
+ if(rows.find(r=>r.id===selected.reply_id)?.sceneThumb&&images.length>2){g('warn').textContent='GPT 기준 사진 포함 시 제품 사진은 최대 2장입니다.';return}
  if(images.length>3||images.some(s=>!/^https:\/\/[a-z0-9.-]+\/\S+$/i.test(s))||!g('ratio').value||g('script').value.trim().length<10){g('warn').textContent='비율, 프롬프트(10자 이상), 이미지 주소를 확인해 주세요.';return}
  g('pay').disabled=true;g('warn').textContent='접수 확인 중…';
  try{
@@ -762,6 +801,114 @@ g('pay').onclick=async()=>{
  g('warn').textContent=x.duplicate?'이미 접수했습니다. 추가 결제는 없습니다.':'1편 접수 완료 · 이 창을 닫아도 제작이 이어집니다.';await sync()
  }catch{g('warn').textContent='접수 미확인 · 대화의 접수 기록을 확인하세요. 같은 안은 중복 청구되지 않습니다.'}
 };
+
+let snapshot=null,received=0,online=false,broken=false,detailKey='';
+const watch=g('progress'),compact=g('compact'),study=g('study'),factsBox=g('evidence');
+const when=v=>new Date(v).getTime();
+const clockLabel=s=>[Math.floor(s/60),Math.floor(s%60)].map(x=>String(x).padStart(2,'0')).join(':');
+const steps=['조사','기획','승인','생성','후편집','등록'];
+const stages={research:[0,'상품 조사 중'],plan:[1,'기획 중'],planned:[2,'기획 완료'],prepare:[0,'조사 접수'],submit:[3,'제작 요청 전송 중'],queue:[3,'Segmind 대기열'],generate:[3,'영상 생성 중'],download:[3,'원본 다운로드 중'],edit:[4,'음성·자막·엔드카드 편집 중'],publish:[5,'결과 등록 중'],done:[5,'제작 완료']};
+function scenePreview(box,r){
+ if(!r?.sceneThumb)return;
+ const im=new Image();im.src='data:image/jpeg;base64,'+r.sceneThumb;im.alt='GPT 기준 사진';im.style.cssText='width:170px;max-width:100%;border-radius:10px;display:block';
+ box.append(im,elem('div','GPT 인물·공간 기준 사진 · 승인 시 마지막 참조로 전송'))
+}
+function stageOf(t,now){
+ let phase=t.phase||'prepare',error=t.issue||'',title='',tone='live',end=null;
+ if(t.job==='done'||t.finished){
+  end=t.finished||t.changed;
+  if(t.edited){phase='done';tone='done';error=''}
+  else{phase='edit';title='후편집 중단 · 원본 등록';error=error||t.detail||'후편집 결과를 확인해 주세요.'}
+ }else if(t.job){
+  if(['queued','sending'].includes(t.job)){phase='submit';title=t.job==='queued'?'제작 PC 접수 대기':'Segmind 전송 중'}
+  else if(t.job==='poll'&&!['queue','generate','download','edit','publish'].includes(phase))phase='generate';
+  if(['check','failed','rejected'].includes(t.job)){
+   if(!stages[t.phase]||['plan','planned'].includes(phase))phase=t.provider?'generate':'submit';
+   error=error||'처리 상태를 확인할 수 없습니다. 접수 내역을 확인해 주세요.';end=t.seen||t.started
+  }
+ }else if(t.quote){
+  error='';phase='planned';tone='wait';
+  if(t.approved&&t.current&&now-when(t.quoted)<1200000)title='유료 제작 승인 대기';
+  else{title=t.approved?'제작안 준비됨 · 검토 가능':'기획 답변 도착';end=t.quoted}
+ }else if(t.state==='check'){error=error||'아스트라 응답 중단 · 세부 원인은 기록되지 않았습니다.';phase='plan';end=t.seen||t.started}
+ else if(t.state==='done'){phase='planned';title='기획 응답 확인 필요';tone='wait';end=t.seen}
+ const [at,label]=stages[phase]||stages.prepare;
+ const age=Math.max(0,Math.floor(((end?when(end):now)-when(t.started))/1000));
+ const stuck=now-when(t.seen||t.started)>180000;
+ if(t.issue&&t.phase==='planned'&&!t.job){error=t.issue;title='기준 사진 확인 필요'}
+ if(!title)title=label;
+ if(error){tone='error';title=title.replace(/ 중$/,'')+(title.includes('중단')?'':' · 오류')}
+ else if(tone==='live'&&(stuck||(!online&&!t.job))){tone='delay';title=label+' · 상태 갱신 지연';error='최근 처리 신호가 없습니다. 제작 PC 연결을 확인해 주세요. 중복 제출하지 마세요.'}
+ if(broken||Date.now()-received>25000){tone='delay';title='연결 지연 · 마지막 확인 '+title;error='서버와 다시 연결하는 중입니다.'}
+ return {title,tone,at,age,error,end,phase}
+}
+function safeLink(value){
+ try{const u=new URL(value);if(['https:','http:'].includes(u.protocol)&&!u.username&&!u.password)return u.href}catch{}return ''
+}
+function fillEvidence(t,d){
+ const src=t.source||{},reply=rows.find(x=>x.id===t.quote),pics=new Map();
+ let q={};if(reply)try{q=JSON.parse(reply.text.slice(reply.text.indexOf('{'),reply.text.lastIndexOf('}')+1))}catch{}
+ function add(url,tag){const x=safeLink(url);if(x.startsWith('https://'))pics.set(x,tag)}
+ for(const x of src.photos||[])add(x,'상품 페이지');
+ for(const x of src.logos||[])add(x,'로고 후보');
+ add(t.photo,'확인한 사진');for(const x of Array.isArray(q.images)?q.images:[])add(x,'기획 참조');
+ add(q.logo,'브랜드 로고 후보');
+ const cut=d.cuts?.find(c=>c.job===t.id);for(const x of cut?.images||[])add(x,'실제 제출');
+ g('studyLabel').textContent='상품 조사 자료 · 사진 '+pics.size+'장';
+ factsBox.replaceChildren();
+ function line(text,tag='p'){if(text)factsBox.append(elem(tag,text))}
+ function anchor(url,label){
+  const a=elem('a',label);a.href=url;a.rel='noopener noreferrer';a.target='_blank';return a
+ }
+ line(src.title||d.name,'strong');
+ if(safeLink(d.url))factsBox.append(anchor(d.url,'상품 페이지 열기 ↗'));
+ const fact=(src.facts||'').replace(/SNS 공유하기.*$/,'').trim();
+ if(fact)line('페이지 발췌 · '+fact);
+ if(src.status||src.image_error)line(src.status||src.image_error);
+ const research=typeof q.research==='string'?q.research:Array.isArray(q.research)?q.research.filter(v=>typeof v==='string').join('\n'):'';
+ if(research){line('아스트라 조사 요약','strong');line(research)}
+ else line('별도 조사 요약이 저장되지 않아 당시 확보한 자료만 표시합니다.');
+ const links=new Set([...(reply?.text||'').matchAll(/https?:\/\/[^\s)"\]<>]+/g)].map(m=>safeLink(m[0])).filter(v=>v&&!pics.has(v)&&!v.includes('onecue26.github.io')&&v!==safeLink(d.url)));
+ for(const x of [...links].slice(0,6))factsBox.append(anchor(x,'참고 링크 · '+new URL(x).hostname+' ↗'));
+ if(reply?.sceneThumb)scenePreview(factsBox,reply);
+ if(!pics.size&&!reply?.sceneThumb)line('수집된 사진이 없습니다.');
+ const grid=elem('div','','psw-photos');factsBox.append(grid);
+ for(const [url,tag] of pics){
+  const a=anchor(url,''),im=new Image();im.loading='lazy';im.referrerPolicy='no-referrer';im.alt=tag;
+  im.onerror=()=>im.replaceWith(elem('span','미리보기 불가'));im.dataset.src=url;
+  a.append(im,elem('span',tag+' ↗'));grid.append(a)
+ }
+ if(pics.size)line('원본 링크 기준입니다. 같은 사진의 크기별 파일이 포함될 수 있습니다.');
+ const history=[...(t.history||[])];
+ if(t.state==='check'&&t.quote)line('이전 기획 응답이 지연됐지만 이후 제작안이 도착했습니다.');
+ for(const h of history)line(new Date(h.at).toLocaleTimeString('ko-KR',{timeZone:'Asia/Seoul'})+' · '+(stages[h.phase]?.[1]||h.phase)+' · '+h.issue);
+ if(t.provider)line('Segmind 접수 번호 · '+t.provider);
+ loadPhotos()
+}
+function loadPhotos(){if(study.open)for(const im of factsBox.querySelectorAll('img[data-src]')){im.src=im.dataset.src;delete im.dataset.src}}
+study.ontoggle=loadPhotos;
+function drawStatus(){
+ const tasks=snapshot?.tasks?.filter(t=>t.product===idx)||[];
+ const d=data[idx],view=d?.cuts?.[ver-1];
+ const t=(ver<d?.count&&tasks.find(x=>x.id===view?.job))||tasks.at(-1);
+ watch.hidden=compact.hidden=!t;
+ if(!t){detailKey='';study.open=false;return}
+ const info=stageOf(t,when(snapshot.time)+Date.now()-received);
+ const {at,title,tone,error,age}=info;
+ watch.dataset.tone=compact.dataset.tone=tone;watch.dataset.at=compact.dataset.at=at;
+ const heading=(t.job&&view&&view.job!==t.id?'새 작업 · ':'')+title;
+ if(g('phase').textContent!==heading)g('phase').textContent=heading;
+ compact.textContent=heading+'　›';
+ g('elapsed').textContent=(info.end?'소요 ':'경과 ')+clockLabel(age);
+ g('issue').textContent=error;g('issue').hidden=!error;
+ g('track').style.setProperty('--step',at+1);
+ for(const [i,node] of [...g('steps').children].entries())node.classList.toggle('now',i===at);
+ const key=[t.id,t.quote,t.source?.title,t.photo,t.provider,t.finished,t.history?.length].join('/');
+ if(key!==detailKey){if(!detailKey.startsWith(t.id))study.open=false;detailKey=key;fillEvidence(t,d)}
+}
+compact.onclick=()=>{showMedia();watch.scrollIntoView({block:'nearest'})};
+setInterval(()=>{if(!document.hidden&&snapshot)drawStatus()},1000);
+
 
 products();selectProduct(latest());historyView(true);sync();
 setInterval(()=>{if(!document.hidden)sync()},4000);
