@@ -1,0 +1,266 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="robots" content="noindex,nofollow"><meta name="theme-color" content="#6745e9"><title>PSW ad · 광고 스튜디오</title>
+<style>
+:root{color-scheme:light dark}body{margin:0;background:light-dark(#f2f2f6,#121216);padding:clamp(10px,3.5vw,56px) clamp(8px,3vw,32px) calc(22px + env(safe-area-inset-bottom))}
+#mochi-play{max-width:1190px;margin:auto;box-shadow:0 12px 55px #2016400c}
+#mochi-play .m-go{display:none;color:var(--plum);text-decoration:none;font-weight:600;font-size:13px}
+@container(max-width:730px){#mochi-play .m-go{display:inline-flex;align-items:center;min-height:40px}#mochi-play .m-top .m-go{margin-left:auto}}
+@media(max-width:550px){body{padding:0 0 env(safe-area-inset-bottom)}body #mochi-play{border:0;border-radius:0}}
+</style><style>
+#mochi-play .msgs{height:340px;overflow:auto;scrollbar-width:thin;padding:0 7px 0 0;overscroll-behavior:contain}
+#mochi-play .tag{display:block;color:var(--plum);font-size:12px;font-weight:650;margin-bottom:4px}
+#mochi-play .list{max-height:225px;overflow:auto;padding:2px}
+#mochi-play .tagline{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+#mochi-play #m-target{border:0;background:var(--tint);color:var(--plum);padding:5px 9px;font-size:12px;max-width:100%;text-overflow:ellipsis}
+#mochi-play #m-status{font-size:12px;color:var(--dim)}
+#mochi-play .reply div{white-space:pre-line}
+#mochi-play .ask{display:flex;flex-direction:column;gap:7px}
+#mochi-play #m-alert{font-size:12px;color:var(--plum)}
+#mochi-play #m-link{width:100%;font-size:14px}
+#mochi-play .msg-note{font-size:12px;color:var(--dim);text-align:center}
+#mochi-play #m-share{margin-left:auto}
+#mochi-play .m-top{gap:9px}
+#mochi-play #m-empty{min-height:230px}
+@container(max-width:730px){#mochi-play .msgs{height:300px}#mochi-play .m-top .sub{display:none}}
+</style><style>
+#mochi-play #m-scene{width:100%;aspect-ratio:16/9;background:#131315;border-radius:12px;object-fit:contain}
+#mochi-play .thumb{background:#fff;width:50px;flex-basis:50px;border:1px solid var(--line)}
+#mochi-play .thumb img{display:block;width:100%;height:100%;object-fit:contain}
+#mochi-play #m-ref{padding-top:12px}
+#mochi-play #m-ref a{color:var(--plum);font-size:12px;text-decoration:none;text-align:center}
+#mochi-play #m-ref img{border:1px solid var(--line);border-radius:9px;display:block;object-fit:contain;width:96px;height:80px;background:white}
+#mochi-play #m-prompt{white-space:pre-line;font-size:13px;line-height:1.8}
+#mochi-play .msg-note{margin:auto;padding:20px;font-size:14px;max-width:280px;line-height:1.8}
+#mochi-play .msgs{height:265px;background:var(--soft);padding:12px;border-radius:12px}
+#mochi-play .chat{align-self:start}
+#mochi-play .chat .me{background:var(--paper)}
+#mochi-play .chat .reply{background:transparent}
+#mochi-play .m-row a{color:var(--plum)}
+</style><meta name="referrer" content="no-referrer"><style>
+#mochi-play #gate{margin:12px 18px;gap:8px}
+#mochi-play #pass{max-width:100%;width:200px}
+#mochi-play #exit{margin:8px 18px}#mochi-play .msgs{height:clamp(280px,44vh,620px)}
+#mochi-play .msgs>div{white-space:pre-wrap;overflow-wrap:anywhere}
+#mochi-play .reply{padding:12px 4px}#mochi-play .me{padding:12px}
+#mochi-play .word{letter-spacing:-1px}
+#mochi-play button:disabled{opacity:.48;cursor:default}
+#mochi-play [hidden]{display:none!important}
+</style></head><body><div id="mochi-play">
+<style>
+#mochi-play{--paper:light-dark(#ffffff,#1c1c22);--ink:light-dark(#22212d,#f6f5fa);--soft:light-dark(#f6f6f9,#27272f);--line:light-dark(#e6e5ed,#3b3b48);--dim:light-dark(#676678,#b4b2c4);--plum:light-dark(#6745e9,#b49aff);--tint:light-dark(#f1edff,#342951);font:14px/1.55 "Pretendard","Malgun Gothic",system-ui,sans-serif;letter-spacing:-.025em;color:var(--ink);background:var(--paper);border:1px solid var(--line);border-radius:18px;container-type:inline-size;overflow:hidden;word-break:keep-all;overflow-wrap:anywhere}
+#mochi-play *{box-sizing:border-box;min-width:0}
+#mochi-play [hidden]{display:none!important}
+#mochi-play :is(button,input,textarea,select){font:inherit;letter-spacing:inherit;color:inherit;border:1px solid var(--line);border-radius:10px;background:var(--paper);padding:9px 12px}
+#mochi-play :is(button,select,summary,input[type=range]){cursor:pointer}
+#mochi-play button:hover{filter:brightness(.94)}
+#mochi-play .m-row{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+#mochi-play .m-top{padding:16px 22px;border-bottom:1px solid var(--line)}
+#mochi-play .word{display:flex;align-items:center;gap:7px;font:900 28px/1 Arial,sans-serif;letter-spacing:-1.7px}
+#mochi-play .mascot{background:#7453f7;border-radius:70% 70% 42% 42%/90% 90% 38% 38%;display:inline-grid;width:34px;height:28px;place-items:center;transform:rotate(-8deg)}
+#mochi-play .mascot:before{content:"";width:4px;height:8px;border-radius:5px;background:#fff;box-shadow:9px 0 #fff;transform:translate(-4px,1px)}
+#mochi-play small,#mochi-play .sub{font-size:12px;color:var(--dim)}
+#mochi-play .demo{color:var(--plum);font-weight:650;font-size:12px;border-radius:7px;background:var(--tint);padding:4px 9px}
+#mochi-play .solid{border:none;background:#6745e9;color:white;font-weight:650}
+#mochi-play .projects{padding:17px 22px 18px;background:var(--soft);border-bottom:1px solid var(--line)}
+#mochi-play .list{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:12px}
+#mochi-play .list button{display:flex;gap:12px;align-items:center;text-align:left;padding:10px;border-radius:13px}
+#mochi-play .list button[aria-pressed=true]{border-color:var(--plum);box-shadow:inset 0 0 0 .7px var(--plum)}
+#mochi-play .thumb{flex:0 0 45px;display:grid;place-items:center;border-radius:9px;height:49px;background:radial-gradient(at top left,#fff6cc,var(--shade));overflow:hidden}
+#mochi-play .mini{display:block;width:21px;height:37px;transform:rotate(14deg);border-radius:4px;background:linear-gradient(90deg,#0002,#fff5 27%,transparent 60%,#0003),var(--product);border-block:2px solid #cac8bc;box-shadow:3px 4px 7px #47250945;position:relative}
+#mochi-play .mini:after{content:"";position:absolute;background:#fff9dc;width:13px;height:13px;border-radius:50%;left:4px;top:10px}
+#mochi-play .list strong{display:block;font-weight:650}
+#mochi-play .list small{display:block;font-size:11px;letter-spacing:0}
+#mochi-play .work{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.16fr)}
+#mochi-play .chat,#mochi-play .screen{padding:20px 22px;display:flex;flex-direction:column;gap:16px}
+#mochi-play .screen{border-left:1px solid var(--line)}
+#mochi-play .label{font-size:16px;font-weight:750;letter-spacing:-.04em}
+#mochi-play .push{margin-left:auto}
+#mochi-play .msgs{display:flex;gap:14px;flex-direction:column;line-height:1.65}
+#mochi-play .me{align-self:flex-end;background:var(--tint);padding:10px 14px;border-radius:15px 15px 3px 15px;max-width:90%;white-space:pre-line}
+#mochi-play .reply{display:grid;grid-template-columns:26px 1fr;gap:9px}
+#mochi-play .star{font-size:19px;line-height:26px;border-radius:9px;background:var(--tint);color:var(--plum);text-align:center;height:26px}
+#mochi-play .reply b{display:block;margin:2px 0 6px;font-size:13px}
+#mochi-play .ask{border:1px solid var(--line);border-radius:14px;padding:10px;margin-top:auto;box-shadow:0 3px 12px #31197a08}
+#mochi-play .ask textarea{display:block;width:100%;resize:vertical;min-height:52px;border:none;background:transparent;padding:4px}
+#mochi-play .ask select{font-size:12px;background:var(--soft);padding:7px;max-width:100%}
+#mochi-play .send{height:36px;width:36px;border-radius:50%;padding:0;font-size:21px}
+#mochi-play .switch{display:flex;gap:3px;padding:3px;border-radius:9px;background:var(--soft)}
+#mochi-play .switch button{padding:5px 11px;border:none;background:transparent;font-size:12px;color:var(--dim);border-radius:7px}
+#mochi-play .switch button[aria-pressed=true]{background:var(--paper);color:var(--ink);box-shadow:0 1px 4px #241a3d18;font-weight:bold}
+#mochi-play .scene{position:relative;isolation:isolate;aspect-ratio:16/10;overflow:hidden;border-radius:13px;background:radial-gradient(ellipse at 66% 53%,#fff9c9 0%,#ffffff00 52%),linear-gradient(130deg,var(--shade),#fff1a8 170%);container-type:inline-size;color:#fff9df}
+#mochi-play .sun{position:absolute;border:1px solid #fff6;inset:-25% -4% 0 18%;border-radius:50%;box-shadow:0 0 0 3cqw #ffffff13,0 0 0 7cqw #fff2,0 0 0 13cqw #fff1}
+#mochi-play .can{position:absolute;width:23%;height:65%;top:13%;left:42%;transform:rotate(13deg);border-radius:12% 12% 16% 16%/8% 8% 7% 7%;background:linear-gradient(90deg,#5421004a,transparent 8%,#fff5 24%,transparent 44%,#fffff018 73%,#632b004f 96%,#ffeeae70),linear-gradient(180deg,#fff8bb88,transparent 15%,#0000 80%,#9e420038),var(--product);box-shadow:2cqw 3cqw 4cqw #7c37004d,inset 0 1.1cqw 1cqw #fff4,inset 0 -1cqw 1cqw #0002;display:flex;align-items:center;justify-content:center;flex-direction:column;line-height:1}
+#mochi-play .can:before,#mochi-play .can:after{content:"";position:absolute;top:-1%;width:89%;height:4%;border-radius:45%;background:linear-gradient(90deg,#797872,#fff 25%,#b2b2a5 48%,#fbf8dd 72%,#83837d);box-shadow:0 .3cqw .4cqw #4a2c1444}
+#mochi-play .can:after{bottom:-1%;top:auto}
+#mochi-play .can strong{font:900 italic 7cqw/.94 Arial,sans-serif;letter-spacing:-.7cqw;transform:rotate(-12deg);margin:1cqw 0 3cqw;text-shadow:.15cqw .2cqw #602b1422}
+#mochi-play .can span{font:bold 1.4cqw/1.4 Arial;letter-spacing:.22cqw;text-transform:uppercase}
+#mochi-play .fruit{width:33%;aspect-ratio:1;position:absolute;left:74%;top:42%;border-radius:50%;background:radial-gradient(closest-side,#fff8cf 6%,transparent 9% 84%,#fff2b7 86% 93%,var(--product) 95%),repeating-conic-gradient(from 15deg,#fff1ac 0 2deg,transparent 3deg 36deg),repeating-conic-gradient(#fff6 0deg,#fff1 1deg,#ffffff0a 2deg),var(--flesh);box-shadow:inset 0 0 2cqw #fff7,0 1.1cqw var(--product),1cqw 3cqw 3cqw #92470840;transform:rotate(-30deg) scaleY(.82)}
+#mochi-play .fruit.left{left:-7%;top:37%;width:38%;transform:rotate(35deg) scaleY(.74)}
+#mochi-play .fruit.far{left:68%;top:-17%;width:28%;transform:rotate(29deg) scaleY(.57);filter:blur(1px)}
+#mochi-play .leaf{position:absolute;background:linear-gradient(140deg,#153d0d,#769e1b 49%,#c5e359 50%,#497911 53%,#124613);width:16%;height:12%;border-radius:0 100%;transform:rotate(-15deg);left:21%;top:18%;box-shadow:1cqw 1cqw 2cqw #493a1522}
+#mochi-play .leaf.other{left:68%;top:62%;transform:rotate(-44deg) scale(.77)}
+#mochi-play .bubble{position:absolute;border-radius:50%;background:radial-gradient(circle at 30% 20%,#fff 0 6%,#fff5 14%,transparent 41%,#813c002e 66%,#fff9 80%);box-shadow:inset .1cqw .1cqw .2cqw #fffe}
+#mochi-play .scene-copy{position:absolute;left:6%;top:9%;font-size:4.3cqw;font-weight:900;line-height:1.2;letter-spacing:-.25cqw;white-space:pre-line;text-shadow:.1cqw .3cqw 1cqw #70340033}
+#mochi-play .transport{position:absolute;bottom:0;left:0;right:0;display:flex;align-items:center;gap:9px;background:linear-gradient(transparent,#15100db8);padding:18px 12px 6px;color:white}
+#mochi-play .transport button{background:transparent;color:white;border:none;padding:4px}
+#mochi-play .transport input{flex:1;width:100%;padding:0;accent-color:white;min-height:20px;background:transparent;border:none}
+#mochi-play .transport span{font:11px Arial;flex-shrink:0}
+#mochi-play .info{display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap}
+#mochi-play details{border-top:1px solid var(--line);padding-top:12px}
+#mochi-play summary{font-weight:600}
+#mochi-play .detail{color:var(--dim);padding-top:8px}
+#mochi-play .form{display:grid;grid-template-columns:1fr 1.4fr auto;gap:12px;align-items:end;margin-top:12px}
+#mochi-play .form label{font-size:12px;font-weight:600}
+#mochi-play .form input{margin-top:4px;display:block;width:100%;font-size:14px;font-weight:400}
+#mochi-play .empty{background:var(--soft);border-radius:14px;display:grid;min-height:160px;place-content:center;padding:20px;text-align:center;color:var(--dim)}
+#mochi-play .lite{padding:5px 10px;font-size:12px}
+@container(max-width:730px){#mochi-play .work{grid-template-columns:1fr}#mochi-play .screen{border-left:0;border-top:1px solid var(--line)}#mochi-play .form{grid-template-columns:1fr}#mochi-play .list{grid-template-columns:1fr 1fr}#mochi-play .chat,#mochi-play .screen,#mochi-play .projects,#mochi-play .m-top{padding:14px}}
+@container(max-width:510px){#mochi-play .list{grid-template-columns:1fr}#mochi-play .list button{padding:7px 10px}#mochi-play .list strong{display:inline;margin-right:8px}#mochi-play .thumb{height:34px;flex-basis:32px}#mochi-play .mini{height:27px;width:16px}#mochi-play .mini:after{top:6px;left:3px;width:10px;height:10px}#mochi-play .ask textarea,#mochi-play .form input{font-size:16px}}
+@media(pointer:coarse){#mochi-play :is(button,select,summary){min-height:44px}#mochi-play .send{width:44px}}
+</style>
+<div class="m-row m-top"><div class="word"><span class="mascot"></span>PSW ad</div><span class="sub">광고 스튜디오</span><span class="demo">Astra 6.3</span><button class="lite" id="m-share">주소 복사</button><a class="m-go" href="#result">결과 보기 ↓</a></div>
+<div class="projects">
+<form id="gate" class="m-row"><input id="pass" type="password" autocomplete="off" placeholder="작업실 초대 코드" aria-label="작업실 초대 코드" required><button class="solid">대화 연결</button><small>예시 영상은 코드 없이 보실 수 있습니다.</small></form><button id="exit" hidden>연결 해제</button><div id="m-alert"  role="status"></div><input hidden readonly id="m-link" aria-label="공유용 링크">
+<div class="m-row"><span class="label">제품별 작업함</span><small id="m-count"></small><button id="m-new" class="solid push">＋ 새 제품</button></div>
+<form class="form" id="m-form" hidden>
+<label>제품명<input id="m-name" placeholder="예) 신제품명" required maxlength="50"></label>
+<label>제품 홈페이지<input id="m-url" type="text" placeholder="https://…" inputmode="url" required maxlength="240"></label>
+<button class="solid">공용 대화에 추가</button>
+</form>
+<div id="m-list" class="list"></div>
+</div>
+<div class="work">
+<div class="chat" id="talk">
+<div class="m-row"><span class="label">공용 대화</span><span id="m-status">연결 중</span><button class="push lite" id="m-edit">제품 정보</button></div>
+<small>psw ad · 하나의 대화로 계속 작업합니다</small><div id="m-facts" hidden class="sub"></div>
+<div id="m-msg" class="msgs" aria-live="polite"></div>
+<form id="m-chat" class="ask">
+<div class="tagline"><small>요청 대상</small><select id="m-target" aria-label="요청할 제품"></select></div><textarea rows="2" id="m-words" maxlength="350" aria-label="제작 요청" placeholder="제품을 선택하고 기획을 요청해 보세요."></textarea>
+<div class="m-row"><select aria-label="영상 모델 선택" id="m-model"><option>Seedance 2.5 · 480p Draft</option><option>MAGI-2 · 1080p</option></select><button class="solid push send" aria-label="요청 보내기">↑</button></div>
+</form>
+<small>참여자는 같은 대화와 제품을 봅니다. 현재 기획 대화만 연결되며 영상 결제는 실행되지 않습니다.</small>
+</div>
+<div class="screen" id="result">
+<div class="m-row"><span class="label">제품별 결과</span><a class="m-go" href="#talk">대화 ↑</a><div class="switch push" id="m-switch"><button aria-pressed="false">원본</button><button aria-pressed="true">완성본</button></div></div>
+<video id="m-scene" controls playsinline preload="metadata" aria-label="선택한 제품 광고"></video>
+<div id="m-empty" class="empty" hidden>아직 제작 결과가 없습니다.</div>
+<div class="info"><b id="m-title"></b><select id="m-version" class="lite" aria-label="제작 버전"></select></div>
+<small id="m-meta"></small>
+<details id="m-detail"><summary>실제 제출 프롬프트 · 참조 사진</summary><div id="m-ref" class="m-row"></div><div id="m-prompt" class="detail"></div></details>
+</div>
+</div>
+<script>
+(()=>{
+const root=document.getElementById('mochi-play'),g=id=>root.querySelector('#m-'+id);
+const data=[{"name": "유기샘 그래놀라", "url": "https://62sem.com/product/detail.html?product_no=648", "title": "바삭한 것들의 비행", "count": 2, "cuts": [{"label": "황금 날개", "poster": "order-test-granola-v03/B.jpg", "raw": "order-test-granola-v03/B-raw.mp4", "final": "order-test-granola-v03/B-final.mp4", "duration": 23, "prompt": "23초 16:9 유기샘 프리미엄 푸드 CF. @Image 1 흰 파우치와 정면 라벨, @Image 2 실제 불규칙한 황금 갈색 귀리 조각과 투명 요거트 볼을 충실하게 유지한다. 실사 매크로와 경이로운 군무. 0–3초 검푸른 암흑을 찢는 거대한 황금빛 날개. 카메라가 안으로 관통하면 깃털처럼 겹친 바삭한 그래놀라 조각이 화면을 가득 채운다. 천둥 같은 바사삭. 3–7초 날개가 수만 조각으로 흩어지고 한 조각을 바짝 따라 틈 사이를 급강하. 부딪히는 소리로 리듬이 생긴다. 7–12초 하늘 와이드에서 철새 떼처럼 일제히 방향을 꺾는 그래놀라가 황금 파도로 말린다. 렌즈가 그 안을 한 바퀴 회전하며 빠져나온다. 12–16초 순간 정적, 아침 햇살 속 성인 손가락이 선두의 큰 조각을 집으며 현실 크기로 전환. 입에서 부서지는 한입, 바삭! 16–20초 남은 조각들이 하얀 요거트로 일제히 착륙. 유리볼 밑에서 올려다본 황금비, 숟가락이 위로 솟는다. 20–23초 실물 파우치와 한 줌의 귀리 정물 위로 마지막 한 조각이 툭 떨어진다. 오리지널 리듬감 있는 오케스트라 BGM. 맑은 성인 한국어 목소리로 16초부터 “한 조각 집었을 뿐인데, 아침이 날아오른다.” 20초부터 “유기샘 우리 오트밀 수제 그래놀라.” 화면의 문자는 실물 패키지 인쇄에만 담긴다.", "images": ["photos/9ae67f70d709247579.jpg", "photos/db74ea70e7c2a91df1.jpg"]}, {"label": "요거트·발음 수정", "poster": "order-test-granola-full23/poster.jpg", "raw": "order-test-granola-full23/raw.mp4", "final": "order-test-granola-full23/final.mp4", "duration": 23, "prompt": "23초 16:9 유기샘 프리미엄 푸드 CF. @Image 1 흰 파우치와 정면 라벨, @Image 2 실제 불규칙한 황금 갈색 귀리 조각과 투명 요거트 볼을 충실하게 유지한다. 실사 매크로와 경이로운 군무. 0–3초 검푸른 암흑을 찢는 거대한 황금빛 날개. 카메라가 안으로 관통하면 깃털처럼 겹친 바삭한 그래놀라 조각이 화면을 가득 채운다. 천둥 같은 바사삭. 3–7초 날개가 수만 조각으로 흩어지고 한 조각을 바짝 따라 틈 사이를 급강하. 부딪히는 소리로 리듬이 생긴다. 7–12초 하늘 와이드에서 철새 떼처럼 일제히 방향을 꺾는 그래놀라가 황금 파도로 말린다. 렌즈가 그 안을 한 바퀴 회전하며 빠져나온다. 12–16초 순간 정적, 아침 햇살 속 성인 손가락이 선두의 큰 조각을 집으며 현실 크기로 전환. 입에서 부서지는 한입, 바삭! 16–20초 남은 조각들이 하얀 요거트로 일제히 착륙. 유리볼 밑에서 올려다본 황금비. 손끝에 잡혔던 크기와 같은 @Image 2의 납작한 귀리 플레이크가 겹겹이 뭉친 불규칙한 황금 갈색 그래놀라 덩어리들이 떨어진다. 착지한 뒤에도 그대로 넓적한 덩어리의 층과 결이 선명하고, 그 조각들을 떠 올린 숟가락이 위로 솟는다. 20–23초 실물 파우치와 한 줌의 귀리 정물 위로 마지막 한 조각이 툭 떨어진다. 오리지널 리듬감 있는 오케스트라 BGM. 맑은 성인 한국어 목소리로 16초부터 “한 조각 집었을 뿐인데, 아침이 날아오른다.” 20초부터 “유기샘 우리 오트밀 수제 그래놀라.” 브랜드명 ‘유기샘’은 유·기·샘 세 음절을 또렷하게, 마지막 ‘샘’은 샘물의 ‘샘’처럼 밝은 ㅐ 모음과 받침 ㅁ으로 정확히 발음한다. 화면의 문자는 실물 패키지 인쇄에만 담긴다.", "images": ["photos/9ae67f70d709247579.jpg", "photos/db74ea70e7c2a91df1.jpg"]}]}, {"name": "미닉스 음식물처리기", "url": "https://minix.life/product/미닉스-음식물-처리기-더-플렌더-mini/652/", "title": "원 안의 추격전", "count": 1, "cuts": [{"label": "최종", "poster": "order-test-minix-chase-21/poster.jpg", "raw": "order-test-minix-chase-21/raw.mp4", "final": "order-test-minix-chase-21/final.mp4", "duration": 20, "prompt": "〈원 안의 추격전〉20초 16:9 프리미엄 한국 음식물처리기 광고. 실사 주방과 시네마틱 초고속 매크로 추격전. @Image 1 미닉스 더 플렌더 mini 아이보리 본체, 둥근 앞면, 슬림하고 깊은 옆면, 후방 그릴. @Image 2 같은 기기의 열린 상판과 앞쪽 검은 원형 처리통 구조만 참조. 정갈하고 밝은 광고 조명, 선명한 주홍에서 따뜻한 호박색, 짙은 갈색으로. 화면 가득 움직이는 실사 영상.\n0–3초 저녁 주방, 먹고 남은 작은 흰 접시 가장자리의 얇은 양념 자국을 스치듯 이동. 싱크대 옆 열린 미닉스 전체가 드러나고 성인 손이 접시를 기울여 소량의 잘린 떡볶이 잔반을 검은 통에 털어 넣는다. 비스듬히 잘린 붉은 떡 한 조각이 화면 중앙에 잡힌다. 손이 윗뚜껑을 뒤쪽 경첩을 축으로 내려 수평으로 닫는다. 딸깍!\n3–7초 박자에 맞춰 밀폐된 통 내부를 상상한 초근접 시간 압축 영상으로 돌입. 회전하며 섞이는 그 떡과 카메라가 정확히 같은 속도로 돌아 중앙의 붉은 조각만 뚜렷하고 주변의 매끈한 양념 반사광이 빠른 원호를 그리며 스친다. 낮은 베이스와 정교한 타악기가 가속한다.\n7–13초 건조와 분쇄가 진행될수록 빛나는 표면은 작아지고 굵은 조각은 갈라진다. 중앙의 덩어리가 부서지는 순간 카메라는 그 안에서 떨어져 나온 더 작은 조각을 따라 급강하한다. 갈라진 단면이 거대한 협곡처럼 솟아 화면 양옆을 스쳐간다. 더욱 작은 조각으로 추격을 이어가며 질감이 보송하게 마르고 마지막에는 역광에 빛나는 갈색 모래 언덕 같은 미세한 알갱이 사이를 지면 가까이 질주한다. 리듬이 점점 잘게 쪼개져 절정.\n13–17초 이제 큰 덩어리가 모두 잘게 부서진 순간 추격과 비트가 동시에 멈춘다. 카메라가 수직 급상승하며 거대한 언덕의 정체를 밝힌다. 처리 완료 후 열린 같은 원형 통을 바로 위에서 본다. 검은 바닥과 멈춘 중앙 회전부 주변에 짙은 갈색의 잘게 부서진 마른 입자들이 얕게 남아 있다. 처음과 같은 테두리로 전후 대비가 선명하다.\n17–20초 부드러운 주방 자연광, 우측 전경에 같은 닫힌 미닉스 본체 정면과 옆면이 모두 보이는 안정된 전신 제품 샷. 왼쪽 여백. 한 음의 맑은 종지. 따뜻하고 편안한 한국어 성인 여성 내레이션 13.5초부터 “남은 한 끼를, 말리고 잘게.” 17초부터 “미닉스 더 플렌더 미니.”", "images": ["photos/0971c87e1a4f80de40.jpg", "photos/e029599dd47bd8fd80.jpg"]}]}, {"name": "커피리브레 디카페인", "url": "https://coffeelibre.kr/product/나이트호크/3176/", "title": "커피가 되기 전의 물", "count": 1, "cuts": [{"label": "정지·역행 보정", "poster": "order-test-nighthawks-22-r2/poster.jpg", "raw": "order-test-nighthawks-22-r2/raw.mp4", "final": "order-test-nighthawks-22-r2/final.mp4?hold=17", "duration": 23, "prompt": "〈커피가 되기 전의 물〉 23초 16:9 실사 한국 스페셜티 커피 광고영화. @Image 1은 커피리브레 나이트호크 500g 실제 원두 봉투, 밝은 연보라색 옆면과 흰 정면, 커다란 검정과 노랑 보라 부엉이 동전 두 개가 겹친 패키지와 인쇄 방향을 유지한다. 질감이 날카롭게 살아 있는 실사 매크로, 물리적으로 섬세한 물방울과 압도적인 스케일의 상상 장면. 모든 컷은 화면 가득 촬영 영상.\n0–4초 늦은 저녁 따뜻한 창가, 부엉이 봉투와 흰 머그. 통원두가 전동 그라인더의 투명 호퍼에 쏟아진다. 별도 매크로 컷에서 갈색 분쇄 가루가 그라인더 아래 분쇄통에 쌓인다. 손이 분쇄통을 빼서 가루를 종이 필터가 깔린 유리 드리퍼에 옮긴다. 뜨거운 물에 가루가 부푼다. 한 손이 머그 손잡이를 잡는 순간 드리퍼 아래의 검갈색 마지막 방울 하나가 공중에 딱 멈춘다. 방울 속에 창문이 거꾸로 맺힌다. 소리도 순간 정지.\n4–8초 이제 시간이 명확하게 거꾸로 흐른다. 고정된 측면 구도, 위쪽 드리퍼 출구와 아래쪽 머그 테두리 사이에 멈춘 같은 방울. 역재생으로 방울이 머그에서 멀어지며 화면 위로 솟는다. 드리퍼 출구에 다시 붙어 안으로 흡수된다. 다음 컷에서 투명한 물줄기가 커피층에서 주전자 주둥이로 거슬러 올라간다. 카메라가 수천 개의 마른 커피 가루와 함께 역으로 날아올라 조각들이 공중에서 맞물려 반질거리는 갈색 원두 한 알이 완성되는 순간을 바짝 돈다. 빨려 들어가는 소리와 역박 현악기.\n8–11초 원두의 중앙 홈으로 돌진. 회전하는 거대한 로스팅 드럼 안에서 수많은 갈색 원두가 시간을 거슬러 옅은 연녹색 생두로 돌아온다. 역회전이 덜컥 멎는다.\n11–17초 볶기 전 생두의 마운틴 워터 디카페인 가공을 시적으로 시각화한다. 생두 높이의 초광각, 끝없이 펼쳐진 연녹색 생두 위로 빛이 투과하는 거대한 청록색 물의 장벽이 산맥처럼 치솟는다. 카메라를 덮치는 물결을 뚫고 눈부신 수중으로 돌입. 부유하는 생두들 사이를 빠르게 선회한다. 카페인을 상징하는 작은 금빛 점들이 생두에서 풀려나 물살을 따라 멀어지고 초록 생두가 또렷하게 남는다. 산봉우리 모양의 수면을 올려다보며 오케스트라 절정.\n17–20초 물결의 원이 로스팅 드럼 입구에 딱 맞는다. 시간이 다시 앞으로 흐른다. 연녹색 생두가 갈색으로 볶인다. 그라인더에서 분쇄 가루가 나오고 드리퍼의 가루층을 물이 통과한다. 첫 장면과 같은 측면 구도에서 방울 하나가 드리퍼 출구에서 아래로 떨어져 흰 머그 안에 닿는다.\n20–23초 손잡이를 잡았던 성인이 마침내 한 모금 마신다. 따뜻한 빛 속 오른쪽 전경에 실제 부엉이 봉투 전체가 정면으로 선명하고 왼쪽은 차분한 여백. 피아노 한 음과 여운. 부드럽고 친근한 한국어 여성 내레이션 브랜드 발음은 커피 리브레, 마지막 ‘레’는 도레미의 ‘레’로 자연스럽고 또렷하게 이어 읽는다. 13초부터 “로스팅 전, 물로 카페인을 덜어내다.” 19.5초부터 “커피리브레 디카페인, 나이트호크.”", "images": ["photos/9bc67c3ae54ee9d21c.jpg"]}]}];
+let idx=0,ver=1,final=true;
+const elem=(tag,s,cls)=>{const e=document.createElement(tag);e.textContent=s;if(cls)e.className=cls;return e};
+function result(){
+ const d=data[idx],v=g('scene'),pick=g('version'),oldTime=v.currentTime;
+ v.pause();
+ for(const k of ['scene','switch','version','detail'])g(k).hidden=!d.count;
+ g('empty').hidden=!!d.count;
+ g('title').textContent=d.count?d.title:d.name;
+ g('meta').textContent='';
+ pick.replaceChildren();g('ref').replaceChildren();g('prompt').textContent='';
+ if(!d.count){v.removeAttribute('src');v.removeAttribute('poster');v.load();return}
+ const cut=d.cuts[ver-1],same=v.dataset.key===idx+'-'+ver;
+ v.dataset.key=idx+'-'+ver;
+ v.poster=cut.poster;
+ v.src=final?cut.final:cut.raw;
+ v.onloadedmetadata=()=>{if(same&&oldTime>0&&oldTime<v.duration-.2)v.currentTime=oldTime};
+ v.setAttribute('aria-label',d.name+' '+(final?'완성본':'원본'));
+ pick.hidden=d.count<=1;
+ d.cuts.forEach((c,i)=>pick.append(new Option('V0'+(i+1)+' · '+c.label,String(i+1))));
+ pick.value=String(ver);
+ g('meta').textContent='Segmind · Seedance 2.5 · 480p Draft · '+cut.duration+'초 · 16:9';
+ const link=elem('a','영상만 열기 ↗');link.href=v.src;link.target='_blank';link.rel='noopener noreferrer';g('meta').append('　',link);
+ g('prompt').textContent=cut.prompt;
+ cut.images.forEach((src,i)=>{const a=elem('a','사진 '+(i+1)),img=elem('img','');a.target='_blank';a.rel='noopener noreferrer';a.href=src;img.src=src;img.alt='참조 '+(i+1);a.prepend(img);g('ref').append(a)});
+ Array.from(g('switch').children).forEach((e,i)=>e.setAttribute('aria-pressed',String(Boolean(i)===final)));
+}
+let room=sessionStorage.getItem('psw.ad')||'',rows=[],pending=false,connected=false,seq=0;
+const gate=document.getElementById('gate'),pass=document.getElementById('pass'),exit=document.getElementById('exit');
+function enabled(b){gate.hidden=b;exit.hidden=!b;for(const e of [g('words'),g('new'),g('chat').querySelector('button'),g('form').querySelector('button')])e.disabled=!b||pending}
+enabled(false);
+gate.onsubmit=e=>{e.preventDefault();room=pass.value.trim();pass.value='';sync()};
+exit.onclick=()=>{sessionStorage.removeItem('psw.ad');location.reload()};
+g('share').onclick=async()=>{await navigator.clipboard.writeText(location.origin+location.pathname);g('alert').textContent='주소를 복사했습니다. 대화 권한은 공유되지 않습니다.'};
+root.querySelectorAll('.m-go').forEach(link=>link.onclick=e=>{e.preventDefault();root.querySelector(link.hash).scrollIntoView({behavior:'smooth'})});
+const num=i=>String(i+1).padStart(3,'0');
+const target=i=>num(i)+' · '+data[i].name;
+const msg=g('msg');
+function historyView(force){
+ const bottom=force||msg.scrollHeight-msg.clientHeight-msg.scrollTop<55,top=msg.scrollTop;
+ msg.replaceChildren();
+ if(!rows.length)msg.append(elem('div',connected?'첫 요청을 입력하세요.':'초대 코드로 연결하면 psw ad의 대화가 여기에 표시됩니다.','msg-note'));
+ for(const r of rows){
+ const box=elem('div','',r.kind==='reply'?'reply':'me'),body=elem('div','');
+ body.append(elem('strong',r.kind==='reply'?'✦ Astra 6.3':r.kind==='product'?'제품 등록':r.kind==='app'?'Codex 앱':target(r.product),'tag'),elem('div',r.kind==='product'?r.name+' · '+r.url:r.text));box.append(body);msg.append(box)}
+ msg.scrollTop=bottom?msg.scrollHeight:top
+}
+function selectProduct(i){
+ idx=i;ver=1;final=true;
+ 
+ g('target').value=String(i);
+ Array.from(g('list').children).forEach((btn,j)=>btn.setAttribute('aria-pressed',String(i===j)));
+ g('facts').textContent=target(i)+' · '+data[i].url;g('detail').open=false;
+ g('model').selectedIndex=data[i].model||0;
+ result();
+ g('title').textContent=target(i)+(data[i].count?'　/　'+g('title').textContent:'');
+ g('empty').textContent=target(i)+' · 아직 제작 결과가 없습니다.';
+}
+function products(){
+ g('list').replaceChildren();g('target').replaceChildren();g('count').textContent=data.length+'개';
+ data.forEach((p,i)=>{
+  const btn=elem('button',''),thumb=elem('span','','thumb'),text=elem('div','');
+  if(p.count){const im=elem('img','');im.src=p.cuts[0].images[0];im.alt='';thumb.append(im)}else thumb.textContent='＋';
+  text.append(elem('small',num(i)+'　·　'+(p.count?'예시 · '+p.count+'개 버전':'기획 전')),elem('strong',p.name));
+  btn.append(thumb,text);
+  btn.setAttribute('aria-pressed',String(i===idx));
+  btn.onclick=()=>{selectProduct(i);if(root.clientWidth<731)root.querySelector(p.count?'.screen':'.chat').scrollIntoView({block:'start'})};
+  g('list').append(btn);g('target').append(new Option(target(i),String(i)))
+ });
+ g('target').value=String(idx)
+}
+async function sync(obj){
+ if(!room){g('status').textContent='초대 전용';return}
+ if(pending)return;
+ pending=true;if(obj)enabled(true);
+ try{
+ const [url,key]=["https://bkyhjdzxshftgytyzutq.supabase.co/rest/v1/rpc/psw_ad_room", "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImJreWhqZHp4c2hmdGd5dHl6dXRxIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODg0MTU3MTksImV4cCI6MjEwMzk5MTcxOX0.4HW45rvLv5G5cTYcVssAXYmyP8qQTv-9bsI0WkwZnhI"];
+ if(obj?.kind==='product'&&!/^https?:\/\/\S+$/.test(obj.url))throw Error('url');
+ const res=await fetch(url,{method:'POST',headers:{apikey:key,Authorization:'Bearer '+key,'Content-Type':'application/json'},body:JSON.stringify({code:room,payload:obj||null,since_n:rows.at(-1)?.n||0}),signal:AbortSignal.timeout(12000)});
+ if(!res.ok)throw Error(String(res.status));
+ const x=await res.json();sessionStorage.setItem('psw.ad',room);
+ connected=true;
+ if(x.rows.length){
+ rows.push(...x.rows);
+ if(x.rows.some(r=>r.kind==='product')){data.splice(3,Infinity,...rows.filter(r=>r.kind==='product').map(r=>({...r,count:0})));products()}
+ historyView(!!obj)}
+ g('status').textContent=x.pending?'응답 대기 중':x.online?'● Astra 6.3 연결됨':'PC 연결 대기';
+ if(obj?.kind==='product'){selectProduct(data.findIndex(p=>p.id===obj.id));g('form').reset();g('form').hidden=true;g('new').textContent='＋ 새 제품'}
+ if(obj?.kind==='message'&&g('words').value.trim()===obj.text)g('words').value='';
+ if(obj||!gate.hidden)g('alert').textContent=''
+ }catch(e){
+ if(['401','403'].includes(e.message)){room='';connected=false;sessionStorage.removeItem('psw.ad');g('alert').textContent='초대 코드를 확인해 주세요.'}
+ else g('alert').textContent=e.message==='url'?'https://로 시작하는 링크를 입력하세요.':'동기화 지연 · 전송 기록을 먼저 확인해 주세요.';
+ g('status').textContent='연결 대기'
+ }finally{pending=false;enabled(connected)}
+}
+g('target').onchange=()=>selectProduct(Number(g('target').value));
+g('edit').onclick=()=>g('facts').hidden=!g('facts').hidden;
+g('new').onclick=()=>{g('form').hidden=!g('form').hidden;g('new').textContent=g('form').hidden?'＋ 새 제품':'닫기';if(!g('form').hidden)g('name').focus()};
+g('form').onsubmit=e=>{e.preventDefault();const name=g('name').value.trim(),url=g('url').value.trim();if(pending||!name||!url)return;sync({kind:'product',id:crypto.randomUUID(),name,url})};
+g('chat').onsubmit=e=>{e.preventDefault();const text=g('words').value.trim();if(!text||pending)return;sync({kind:'message',id:crypto.randomUUID(),text,product:idx,ref:data[idx].id||String(idx),model:g('model').selectedIndex})};
+g('words').onkeydown=e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing){e.preventDefault();g('chat').requestSubmit()}};
+g('model').onchange=()=>data[idx].model=g('model').selectedIndex;
+function output(){result();g('title').textContent=target(idx)+'　/　'+g('title').textContent}
+g('version').onchange=()=>{ver=Number(g('version').value);output()};
+Array.from(g('switch').children).forEach((btn,i)=>btn.onclick=()=>{final=Boolean(i);output()});
+products();selectProduct(0);historyView(true);sync();
+setInterval(()=>{if(!document.hidden)sync()},4000);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)sync()});
+})();
+</script>
+</div>
+</body></html>
