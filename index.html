@@ -44,7 +44,20 @@
 #mochi-play .word{letter-spacing:-1px}
 #mochi-play button:disabled{opacity:.48;cursor:default}
 #mochi-play [hidden]{display:none!important}
-</style></head><body><div id="mochi-play">
+</style></head><body><style id="psw-auth-screen">
+#mochi-play[hidden],#gate[hidden]{display:none!important}
+#gate{margin:clamp(40px,16vh,180px) auto;width:min(410px,94%);padding:32px;box-sizing:border-box;background:white;color:#221a37;border:1px solid #e6e1f0;border-radius:24px;box-shadow:0 16px 60px #35167a0d;font:16px/1.5 system-ui,sans-serif}
+#gate h1{font-size:30px;margin:0 0 5px;letter-spacing:-1.4px}
+#gate b{color:#6745e9}#gate p{color:#665e77;font-size:14px;margin:4px 0 24px}
+#gate label{display:block;font-weight:600;font-size:14px;margin:16px 0 6px}
+#gate input,#gate button{display:block;width:100%;box-sizing:border-box;border:1px solid #d8d3e6;border-radius:12px;font-size:16px;padding:14px;background:white;color:#201832}
+#gate input:focus{outline:2px solid #7354e5}
+#gate button{background:#6340dc;color:white;font-weight:bold;cursor:pointer;margin:24px 0 0}
+#login-note{color:#a53335;display:block;margin-top:10px;font-size:14px}
+</style><form id="gate"><h1>PSW <b>ad</b></h1><p>광고 작업실에 로그인해 주세요.</p>
+<label for="login-id">아이디</label><input id="login-id" autocomplete="username" required autocapitalize="none">
+<label for="pass">비밀번호</label><input id="pass" type="password" autocomplete="current-password" required>
+<button type="submit">로그인</button><span id="login-note" role="status"></span></form><div id="mochi-play" hidden>
 <style>
 #mochi-play{--paper:light-dark(#ffffff,#1c1c22);--ink:light-dark(#22212d,#f6f5fa);--soft:light-dark(#f6f6f9,#27272f);--line:light-dark(#e6e5ed,#3b3b48);--dim:light-dark(#676678,#b4b2c4);--plum:light-dark(#6745e9,#b49aff);--tint:light-dark(#f1edff,#342951);font:14px/1.55 "Pretendard","Malgun Gothic",system-ui,sans-serif;letter-spacing:-.025em;color:var(--ink);background:var(--paper);border:1px solid var(--line);border-radius:18px;container-type:inline-size;overflow:hidden;word-break:keep-all;overflow-wrap:anywhere}
 #mochi-play *{box-sizing:border-box;min-width:0}
@@ -133,7 +146,7 @@
 <form id="m-chat" class="ask"><label for="m-words">Astra 6.3에 메시지 입력</label>
 <div class="tagline"><small>요청 대상</small><select id="m-target" aria-label="요청할 제품"></select></div><textarea rows="2" id="m-words" maxlength="350" aria-label="제작 요청" placeholder="여기에 메시지를 입력하세요"></textarea>
 <div class="m-row"><select aria-label="영상 모델 선택" id="m-model"><option>Seedance 2.5 · 480p Draft</option><option>MAGI-2 · 1080p</option></select><button class="solid push send" aria-label="요청 보내기">보내기 ↑</button></div>
-</form><form id="gate" class="m-row"><input id="pass" type="password" autocomplete="off" placeholder="작업실 초대 코드" aria-label="작업실 초대 코드" required><button class="solid">대화 연결</button><small>초대 코드를 한 번 연결하면 메시지를 보낼 수 있습니다.</small></form><button id="exit" hidden>연결 해제</button><div id="m-alert"  role="status"></div><input hidden readonly id="m-link" aria-label="공유용 링크">
+</form><button id="exit" hidden>로그아웃</button><div id="m-alert"  role="status"></div><input hidden readonly id="m-link" aria-label="공유용 링크">
 <div class="m-row"><span class="label">제품별 작업함</span><small id="m-count"></small><button id="m-new" class="solid push">＋ 새 제품</button></div>
 <form class="form" id="m-form" hidden>
 <label>제품명<input id="m-name" placeholder="예) 신제품명" required maxlength="50"></label>
@@ -189,13 +202,27 @@ function result(){
  cut.images.forEach((src,i)=>{const a=elem('a','사진 '+(i+1)),img=elem('img','');a.target='_blank';a.rel='noopener noreferrer';a.href=src;img.src=src;img.alt='참조 '+(i+1);a.prepend(img);g('ref').append(a)});
  Array.from(g('switch').children).forEach((e,i)=>e.setAttribute('aria-pressed',String(Boolean(i)===final)));
 }
-let room=sessionStorage.getItem('psw.ad')||'',rows=[],pending=false,connected=false,seq=0;
-const gate=document.getElementById('gate'),pass=document.getElementById('pass'),exit=document.getElementById('exit');
-function enabled(b){gate.hidden=b;exit.hidden=!b;for(const e of [g('new'),g('form').querySelector('button')])e.disabled=!b||pending}
+let room=sessionStorage.getItem('psw.session')||'',rows=[],pending=false,connected=false,seq=0;
+const gate=document.getElementById('gate'),pass=document.getElementById('pass'),exit=document.getElementById('exit'),note=document.getElementById('login-note');
+function enabled(b){gate.hidden=b;root.hidden=!b;exit.hidden=!b;for(const e of [g('new'),g('form').querySelector('button')])e.disabled=!b||pending}
 enabled(false);
-gate.onsubmit=e=>{e.preventDefault();room=pass.value.trim();pass.value='';sync()};
-exit.onclick=()=>{sessionStorage.removeItem('psw.ad');location.reload()};
-g('share').onclick=async()=>{await navigator.clipboard.writeText(location.origin+location.pathname);g('alert').textContent='주소를 복사했습니다. 대화 권한은 공유되지 않습니다.'};
+const api=async(name,body)=>{
+ const [url,key]=["https://bkyhjdzxshftgytyzutq.supabase.co/rest/v1/rpc/psw_ad_room", "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImJreWhqZHp4c2hmdGd5dHl6dXRxIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODg0MTU3MTksImV4cCI6MjEwMzk5MTcxOX0.4HW45rvLv5G5cTYcVssAXYmyP8qQTv-9bsI0WkwZnhI"];
+ const r=await fetch(url.replace('psw_ad_room','psw_ad_'+name),{method:'POST',headers:{apikey:key,Authorization:'Bearer '+key,'Content-Type':'application/json'},body:JSON.stringify(body),cache:'no-store',signal:AbortSignal.timeout(12000)});
+ if(!r.ok)throw Error(String(r.status));return name==='login'?r.json():null;
+};
+gate.onsubmit=async e=>{
+ e.preventDefault();if(pending)return;
+ const btn=gate.querySelector('button');btn.disabled=true;note.textContent='로그인 중…';
+ try{
+ const result=await api('login',{login_id:document.getElementById('login-id').value.trim(),passphrase:pass.value});
+ pass.value='';
+ if(!result.token){note.textContent=result.locked?'5분 후 다시 시도해 주세요.':'아이디 또는 비밀번호를 확인해 주세요.';return}
+ room=result.token;note.textContent='';await sync();if(connected){window.scrollTo(0,0);g('words').focus({preventScroll:true})}
+ }catch{note.textContent='연결을 확인하고 다시 시도해 주세요.'}finally{btn.disabled=false}
+};
+exit.onclick=async()=>{const prev=room;room='';sessionStorage.removeItem('psw.session');root.hidden=true;try{await api('logout',{code:prev})}finally{location.reload()}};
+g('share').onclick=async()=>{await navigator.clipboard.writeText(location.origin+location.pathname);g('alert').textContent='주소를 복사했습니다. 로그인 정보는 공유되지 않습니다.'};
 root.querySelectorAll('.m-go').forEach(link=>link.onclick=e=>{e.preventDefault();root.querySelector(link.hash).scrollIntoView({behavior:'smooth'})});
 const num=i=>String(i+1).padStart(3,'0');
 const target=i=>num(i)+' · '+data[i].name;
@@ -203,7 +230,7 @@ const msg=g('msg');
 function historyView(force){
  const bottom=force||msg.scrollHeight-msg.clientHeight-msg.scrollTop<55,top=msg.scrollTop;
  msg.replaceChildren();
- if(!rows.length)msg.append(elem('div',connected?'첫 요청을 입력하세요.':'초대 코드로 연결하면 psw ad의 대화가 여기에 표시됩니다.','msg-note'));
+ if(!rows.length)msg.append(elem('div',connected?'첫 요청을 입력하세요.':'공용 대화를 불러옵니다.','msg-note'));
  for(const r of rows){
  const box=elem('div','',r.kind==='reply'?'reply':'me'),body=elem('div','');
  body.append(elem('strong',r.kind==='reply'?'✦ Astra 6.3':r.kind==='product'?'제품 등록':r.kind==='app'?'Codex 앱':target(r.product),'tag'),elem('div',r.kind==='product'?r.name+' · '+r.url:r.text));box.append(body);msg.append(box)}
@@ -234,7 +261,7 @@ function products(){
  g('target').value=String(idx)
 }
 async function sync(obj){
- if(!room){g('status').textContent='초대 전용';return}
+ if(!room){g('status').textContent='로그인 필요';return}
  if(pending)return;
  pending=true;if(obj)enabled(true);
  try{
@@ -242,7 +269,7 @@ async function sync(obj){
  if(obj?.kind==='product'&&!/^https?:\/\/\S+$/.test(obj.url))throw Error('url');
  const res=await fetch(url,{method:'POST',headers:{apikey:key,Authorization:'Bearer '+key,'Content-Type':'application/json'},body:JSON.stringify({code:room,payload:obj||null,since_n:rows.at(-1)?.n||0}),signal:AbortSignal.timeout(12000)});
  if(!res.ok)throw Error(String(res.status));
- const x=await res.json();sessionStorage.setItem('psw.ad',room);
+ const x=await res.json();sessionStorage.setItem('psw.session',room);
  connected=true;
  if(x.rows.length){
  rows.push(...x.rows);
@@ -253,16 +280,16 @@ async function sync(obj){
  if(obj?.kind==='message'&&g('words').value.trim()===obj.text){g('words').value='';g('msg').scrollIntoView({block:'center'})}
  if(obj||!gate.hidden)g('alert').textContent=''
  }catch(e){
- if(['401','403'].includes(e.message)){room='';connected=false;sessionStorage.removeItem('psw.ad');g('alert').textContent='초대 코드를 확인해 주세요.'}
+ if(['401','403'].includes(e.message)){room='';connected=false;sessionStorage.removeItem('psw.session');location.reload()}
  else g('alert').textContent=e.message==='url'?'https://로 시작하는 링크를 입력하세요.':'동기화 지연 · 전송 기록을 먼저 확인해 주세요.';
- g('status').textContent='연결 대기'
+ if(!connected)note.textContent='연결 지연 · 다시 로그인해 주세요.';g('status').textContent='연결 대기'
  }finally{pending=false;enabled(connected)}
 }
 g('target').onchange=()=>selectProduct(Number(g('target').value));
 g('edit').onclick=()=>g('facts').hidden=!g('facts').hidden;
 g('new').onclick=()=>{g('form').hidden=!g('form').hidden;g('new').textContent=g('form').hidden?'＋ 새 제품':'닫기';if(!g('form').hidden)g('name').focus()};
 g('form').onsubmit=e=>{e.preventDefault();const name=g('name').value.trim(),url=g('url').value.trim();if(pending||!name||!url)return;sync({kind:'product',id:crypto.randomUUID(),name,url})};
-g('chat').onsubmit=e=>{e.preventDefault();const text=g('words').value.trim();if(!text||pending)return;if(!connected){pass.focus();g('alert').textContent='초대 코드로 대화를 먼저 연결해 주세요. 작성한 메시지는 유지됩니다.';return}sync({kind:'message',id:crypto.randomUUID(),text,product:idx,ref:data[idx].id||String(idx),model:g('model').selectedIndex})};
+g('chat').onsubmit=e=>{e.preventDefault();const text=g('words').value.trim();if(!text||pending)return;if(!connected){pass.focus();g('alert').textContent='다시 로그인해 주세요.';return}sync({kind:'message',id:crypto.randomUUID(),text,product:idx,ref:data[idx].id||String(idx),model:g('model').selectedIndex})};
 g('words').onkeydown=e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing){e.preventDefault();g('chat').requestSubmit()}};
 g('model').onchange=()=>data[idx].model=g('model').selectedIndex;
 function output(){result();g('title').textContent=target(idx)+'　/　'+g('title').textContent}
