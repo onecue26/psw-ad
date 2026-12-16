@@ -998,4 +998,88 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden)sync()});
 })();
 </script>
 </div>
+<style>
+#mochi-play #psw-list-toggle,#mochi-play #psw-more{display:none}
+@media(max-width:730px){
+body #mochi-play:not([hidden]){position:fixed;inset:var(--psw-y,0px) 0 auto;overflow:hidden;margin:0}
+#mochi-play .m-top{display:flex;flex:none;align-items:center;flex-wrap:nowrap;padding:5px 9px;gap:6px;position:relative;z-index:20}
+#mochi-play .m-top .word{font-size:18px;letter-spacing:-.9px;margin-right:auto;gap:5px;white-space:nowrap}
+#mochi-play .m-top .mascot{width:23px;height:20px}
+#mochi-play .m-top :is(#psw-list-toggle,#mobile-latest,#psw-more){display:block;min-height:36px;height:36px;font-size:12px;padding:0 9px;white-space:nowrap;margin:0;border-radius:11px;color:var(--ink);background:var(--soft);border:1px solid var(--line)}
+#mochi-play .m-top #psw-more{font-size:20px;width:36px;padding:0}
+#mochi-play .m-top #psw-list-toggle[aria-expanded=true],#mochi-play .m-top #psw-more[aria-expanded=true]{background:var(--psw-send);color:white}
+#mochi-play .m-top:not(.more) :is(.mode-toggle,#exit,#meter){display:none!important}
+#mochi-play .m-top.more{flex-wrap:wrap}
+#mochi-play .m-top.more:after{content:"";flex:0 0 100%;height:0;order:1}
+#mochi-play .m-top.more :is(.mode-toggle,#exit,#meter){order:2}
+#mochi-play .m-top.more button.mode-toggle{margin:0}
+#mochi-play .projects{display:none}
+#mochi-play .projects.open{display:block;position:absolute;z-index:15;top:47px;left:0;right:0;max-height:calc(var(--app-height,100dvh) - 54px);padding:10px 12px;overflow-y:auto;border-radius:0 0 16px 16px;box-shadow:0 16px 32px #17103330}
+#mochi-play .projects.open #shelf{margin-top:8px}
+#mochi-play .projects.open .form:not([hidden]){display:grid;gap:6px}
+#mochi-play .work{display:flex;min-height:0;flex:1}
+#mochi-play #talk{min-height:0;flex:1;display:flex;flex-direction:column;padding:4px 10px max(4px,env(safe-area-inset-bottom));gap:4px;overflow:hidden}
+#mochi-play #talk>.m-row:first-child{min-height:30px;flex:none;flex-wrap:nowrap}
+#mochi-play #talk>.m-row:first-child .label{display:none}
+#mochi-play #talk :is(#m-status,#m-compact){font-size:11px;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#mochi-play #talk #m-compact{flex:0 1 auto;padding:4px 7px;min-height:29px;border-radius:6px;margin-left:auto}
+#mochi-play #talk #m-edit{font-size:11px;flex:none;min-height:30px;padding:0 6px;margin-left:auto}
+#mochi-play #m-facts{overflow:auto;max-height:15dvh;overflow-wrap:anywhere}
+#mochi-play #talk #m-msg{flex:1 1 0;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:9px 1px;gap:15px;font-size:15px;line-height:1.6;touch-action:pan-y pinch-zoom;border-top:1px solid var(--line)}
+#mochi-play #talk #m-chat{margin:0;padding:5px 7px;gap:3px 6px;border-width:1px;border-radius:17px}
+#mochi-play #talk #m-chat #m-words{font-size:16px;min-height:34px;height:34px;max-height:min(105px,22dvh);padding:5px 7px;line-height:24px;box-sizing:border-box;overflow-y:auto}
+#mochi-play #talk #m-chat :is(#m-attach,button.send,#m-model,#m-target){min-height:36px;height:36px;font-size:12px;padding:0 4px}
+#mochi-play #talk #m-chat :is(#m-attach,button.send){width:36px;flex-basis:36px;font-size:19px}
+#mochi-play #talk #psw-actions{font-size:11px;padding:0 2px;gap:7px;flex:none;line-height:1.3}
+#mochi-play #talk #m-plan{font-size:12px;min-height:32px;padding:0 8px;white-space:nowrap}
+#mochi-play #talk #m-tray{max-height:64px}
+#mochi-play.key-up .m-top,#mochi-play.key-up #talk>.m-row:first-child,#mochi-play.key-up #m-facts{display:none}
+#mochi-play.key-up #talk #m-chat #m-words{max-height:68px}
+}
+@media(max-width:355px){#mochi-play .m-top .mascot{display:none}}
+</style>
+<script>
+(()=>{
+const app=document.querySelector('#mochi-play'),bar=app.querySelector('.m-top'),list=app.querySelector('.projects'),chat=app.querySelector('#m-msg'),input=app.querySelector('#m-words'),vv=window.visualViewport;
+const mq=matchMedia('(max-width:730px)');
+list.id='psw-shelf-panel';
+function control(id,text,label){
+ const b=document.createElement('button');b.type='button';b.id=id;b.textContent=text;b.setAttribute('aria-label',label);b.setAttribute('aria-expanded','false');return b
+}
+const jobs=control('psw-list-toggle','작업 목록 ⌄','작업 목록과 새 제품'),more=control('psw-more','⋯','사용액, 화면 모드, 로그아웃');
+jobs.setAttribute('aria-controls',list.id);
+document.querySelector('#mobile-latest').before(jobs);
+document.querySelector('#mobile-latest').after(more);
+const compact=document.querySelector('#m-compact'),edit=document.querySelector('#m-edit'),home=compact.parentElement;
+function arrange(){input.rows=mq.matches?1:2;if(mq.matches)edit.before(compact);else home.insertBefore(compact,chat)}
+arrange();mq.addEventListener('change',arrange);
+function panel(which){
+ list.classList.toggle('open',which===jobs);bar.classList.toggle('more',which===more);
+ for(const b of [jobs,more])b.setAttribute('aria-expanded',String(b===which));
+ if(which!==more)document.querySelector('#meter').open=false
+}
+for(const b of [jobs,more])b.onclick=()=>panel(b.getAttribute('aria-expanded')==='false'?b:null);
+document.addEventListener('click',e=>{
+ if(!mq.matches||jobs.contains(e.target)||more.contains(e.target))return;
+ if(list.contains(e.target)&&!e.target.closest('#shelf button'))return;
+ if(e.target.closest('#meter,.mode-toggle'))return;
+ panel(null)
+},true);
+document.addEventListener('keydown',e=>{if(e.key==='Escape')panel(null)});
+new MutationObserver(()=>{if(document.querySelector('#m-form').hidden)panel(null)}).observe(document.querySelector('#m-form'),{attributes:true,attributeFilter:['hidden']});
+let pinned=true,prev=innerHeight;
+chat.addEventListener('scroll',()=>{pinned=chat.scrollHeight-chat.clientHeight-chat.scrollTop<50},{passive:true});
+function fit(){
+ const h=vv?.height||innerHeight,focus=document.activeElement===input;
+ if(!focus&&h>500)prev=h;
+ const active=mq.matches&&focus&&(h<prev-95||h<495);
+ app.classList.toggle('key-up',active);
+ app.style.setProperty('--psw-y',mq.matches&&vv?.scale===1?vv.offsetTop+'px':'0px');
+ if(pinned&&mq.matches)requestAnimationFrame(()=>chat.scrollTop=chat.scrollHeight)
+}
+vv?.addEventListener('resize',fit);vv?.addEventListener('scroll',fit);
+for(const ev of ['focus','blur','input'])input.addEventListener(ev,fit);
+window.addEventListener('resize',fit);fit()
+})();
+</script>
 </body></html>
