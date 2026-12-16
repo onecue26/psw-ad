@@ -147,7 +147,7 @@ body #mochi-play:not([hidden]){display:flex;flex-direction:column;height:var(--a
 </style><form id="gate" autocomplete="off"><h1>PSW <b>ad</b></h1><p>광고 작업실에 로그인해 주세요.</p>
 <label for="login-id">아이디</label><input id="login-id" autocomplete="off" readonly required autocapitalize="none" spellcheck="false" placeholder="아이디 입력">
 <label for="pass">비밀번호</label><input id="pass" type="password" autocomplete="new-password" readonly required placeholder="비밀번호 입력">
-<button type="submit">로그인</button><span id="login-note" role="status"></span></form><div id="mochi-play" hidden>
+<button type="submit">로그인</button><span id="login-note" role="status"></span><button type="button" class="mode-toggle" aria-label="다크모드로 전환"><span aria-hidden="true">☾</span><span>다크모드</span></button></form><div id="mochi-play" hidden>
 <style>
 #mochi-play{--paper:light-dark(#ffffff,#1c1c22);--ink:light-dark(#22212d,#f6f5fa);--soft:light-dark(#f6f6f9,#27272f);--line:light-dark(#e6e5ed,#3b3b48);--dim:light-dark(#676678,#b4b2c4);--plum:light-dark(#6745e9,#b49aff);--tint:light-dark(#f1edff,#342951);font:14px/1.55 "Pretendard","Malgun Gothic",system-ui,sans-serif;letter-spacing:-.025em;color:var(--ink);background:var(--paper);border:1px solid var(--line);border-radius:18px;container-type:inline-size;overflow:hidden;word-break:keep-all;overflow-wrap:anywhere}
 #mochi-play *{box-sizing:border-box;min-width:0}
@@ -220,7 +220,7 @@ body #mochi-play:not([hidden]){display:flex;flex-direction:column;height:var(--a
 @container(max-width:510px){#mochi-play .list{grid-template-columns:1fr}#mochi-play .list button{padding:7px 10px}#mochi-play .list strong{display:inline;margin-right:8px}#mochi-play .thumb{height:34px;flex-basis:32px}#mochi-play .mini{height:27px;width:16px}#mochi-play .mini:after{top:6px;left:3px;width:10px;height:10px}#mochi-play .ask textarea,#mochi-play .form input{font-size:16px}}
 @media(pointer:coarse){#mochi-play :is(button,select,summary){min-height:44px}#mochi-play .send{width:44px}}
 </style>
-<div class="m-row m-top"><div class="word"><span class="mascot"></span>PSW ad</div><span class="sub">광고 스튜디오</span><span class="demo">Astra 6.3</span><button id="exit" hidden>로그아웃</button><button class="lite" id="m-share">주소 복사</button><button id="mobile-latest" class="lite">최신 결과</button></div>
+<div class="m-row m-top"><div class="word"><span class="mascot"></span>PSW ad</div><span class="sub">광고 스튜디오</span><span class="demo">Astra 6.3</span><button type="button" class="mode-toggle" aria-label="다크모드로 전환"><span aria-hidden="true">☾</span><span>다크모드</span></button><button id="exit" hidden>로그아웃</button><button class="lite" id="m-share">주소 복사</button><button id="mobile-latest" class="lite">최신 결과</button></div>
 <style>
 #mochi-play #m-chat{margin:12px 16px;padding:14px;border:2px solid #7952db;background:#faf8ff;color:#241c38;box-shadow:0 4px 16px #6436c417}
 #mochi-play #m-chat label{font-size:17px;font-weight:750}
@@ -274,7 +274,7 @@ body{background:var(--psw-canvas)}
 #mochi-play #m-chat #m-words::placeholder{color:var(--psw-hint);-webkit-text-fill-color:currentColor;opacity:1}
 #mochi-play #m-chat :is(#m-target,#m-model){background:var(--psw-select);color:var(--psw-select-ink);-webkit-text-fill-color:currentColor}
 #mochi-play #m-chat button.send{color:#fff;background:var(--psw-send)}
-@media(prefers-color-scheme:dark){
+</style><style id="dark-colors" media="(prefers-color-scheme:dark)">
  :root{color-scheme:dark;--psw-ink:#f5f5fa;--psw-dim:#b8bbcb;--psw-accent:#b9a3ff;--psw-canvas:#1e1f26;--psw-panel:#1e1f26;--psw-soft:#292b35;--psw-line:#505363;--psw-tint:#3c3453;--psw-compose:#292b35;--psw-select:#343642;--psw-select-ink:var(--psw-ink);--psw-hint:var(--psw-dim);--psw-caret:#fff;--psw-send:#7047e8}
  #gate{background:var(--psw-soft);color:var(--psw-ink);border-color:var(--psw-line)}
  #gate b,#mochi-play #m-msg .reply strong,#mochi-play a,#mochi-play summary{color:var(--psw-accent)}
@@ -291,8 +291,42 @@ body{background:var(--psw-canvas)}
  #mochi-play button:disabled,#gate button:disabled{opacity:1;color:var(--psw-dim);background:var(--psw-select)}
  #mochi-play :is(button,select,a,summary,input):focus-visible,#gate button:focus-visible{outline:2px solid var(--psw-accent);outline-offset:2px}
  #mochi-play #m-chat #m-words::selection,#mochi-play ::selection,#gate ::selection{background:#b9a3ff;color:#1e1f26;-webkit-text-fill-color:#1e1f26}
+</style>
+<style>
+#gate{position:relative}
+#gate button.mode-toggle,#mochi-play .m-top button.mode-toggle{display:inline-flex;align-items:center;justify-content:center;gap:5px;width:auto;padding:6px 10px;margin:0;font-size:13px;font-weight:600;border-radius:20px;border:1px solid var(--psw-line);color:var(--psw-ink);background:var(--psw-soft);cursor:pointer;min-height:36px}
+#gate button.mode-toggle{position:absolute;right:22px;top:34px;background:var(--psw-panel)}
+button.mode-toggle span:first-child{font:21px/1 system-ui;color:var(--psw-accent)}
+#mochi-play .m-top button.mode-toggle:hover,#gate button.mode-toggle:hover{border-color:var(--psw-accent)}
+@container(max-width:730px){
+ #mochi-play .m-top button.mode-toggle{margin-left:auto;width:40px;height:40px;padding:0}
+ #mochi-play .m-top button.mode-toggle span:last-child{display:none}
+ #mochi-play .m-top #exit{margin-left:0}
 }
 </style>
+<script>
+(()=>{
+ const key='psw.display.mode', system=matchMedia('(prefers-color-scheme: dark)');
+ const sheet=document.getElementById('dark-colors'),buttons=document.querySelectorAll('.mode-toggle');
+ let choice;
+ try{choice=localStorage.getItem(key)}catch{}
+ function paint(){
+  const dark=choice==='dark'||(choice!=='light'&&system.matches);
+  sheet.media=dark?'all':'not all';
+  document.querySelector('meta[name=theme-color]').content=dark?'#1E1F26':'#f2f2f6';
+  for(const b of buttons){
+   b.firstElementChild.textContent=dark?'☀':'☾';
+   b.lastElementChild.textContent=dark?'라이트모드':'다크모드';
+   b.title=b.lastElementChild.textContent+'로 전환';
+   b.setAttribute('aria-label',b.title);
+   b.onclick=()=>{choice=dark?'light':'dark';try{localStorage.setItem(key,choice)}catch{}paint()};
+  }
+ }
+ paint();
+ system.addEventListener('change',paint);
+ window.addEventListener('storage',e=>{if(e.key===key){choice=e.newValue;paint()}});
+})();
+</script>
 <script>
 (()=>{
 const root=document.getElementById('mochi-play'),g=id=>root.querySelector('#m-'+id);
