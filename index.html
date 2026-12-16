@@ -255,11 +255,27 @@ body #mochi-play:not([hidden]){display:flex;flex-direction:column;height:var(--a
 <div class="m-row"><span class="label">공용 대화</span><span id="m-status">연결 중</span><button class="push lite" id="m-edit">제품 정보</button></div>
 <div id="m-facts" hidden class="sub"></div>
 <div id="m-msg" class="msgs" aria-live="polite"></div><div id="m-alert"  role="status"></div><form id="m-chat" class="ask"><label for="m-words">Astra 6.3에 메시지 입력</label>
-<div class="tagline"><small>요청 대상</small><select id="m-target" aria-label="요청할 제품"></select></div><textarea rows="2" id="m-words" maxlength="350" aria-label="제작 요청" placeholder="Astra에게 메시지 보내기"></textarea>
+<div class="tagline"><button type="button" id="m-attach" title="사진·영상 첨부" aria-label="사진·영상 첨부">＋</button><small>요청 대상</small><select id="m-target" aria-label="요청할 제품"></select></div><input hidden type="file" multiple id="m-choose" accept="image/jpeg,image/png,image/webp,video/mp4,video/quicktime,video/webm">
+ <div hidden id="m-tray"></div><div id="m-uploadNote" role="status"></div>
+ <textarea rows="2" id="m-words" maxlength="350" aria-label="제작 요청" placeholder="Astra에게 메시지 보내기"></textarea>
 <div class="m-row"><select aria-label="영상 모델 선택" id="m-model"><option>Seedance 2.5 · 480p Draft</option><option>MAGI-2 · 1080p</option></select><button class="solid push send" aria-label="요청 보내기">↑</button></div>
 </form>
 
-<div id="psw-actions"><button type="button" class="lite" id="m-plan">제작안 준비</button><span>유료 확인 직후 ‘응’ 또는 버튼으로 1편 결제</span></div>
+<dialog id="m-mediaView"><button type="button" id="m-closeMedia">닫기 ×</button><div id="m-mediaBody"></div></dialog>
+ <style>
+ #mochi-play #m-chat #m-choose,#mochi-play #m-tray[hidden],#m-uploadNote:empty{display:none}
+ #mochi-play #m-chat .tagline{display:flex;align-items:center;gap:4px}
+ #mochi-play #m-attach{border:1px solid var(--line);background:var(--psw-select);color:var(--ink);border-radius:50%;padding:0;width:35px;height:35px;flex:none;font-size:23px}
+ #mochi-play #m-chat.drop{outline:3px dashed var(--psw-accent)}
+ #m-tray,#m-uploadNote{grid-column:1/-1;display:flex;overflow:auto;gap:8px;font-size:12px}
+ #mochi-play .upload-card{display:flex;align-items:center;gap:4px;background:var(--soft);border-radius:10px;flex:none;padding:4px}
+ #mochi-play .upload-card small{display:block;max-width:86px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+ #mochi-play .upload-card :is(img,video){width:42px;height:42px;object-fit:cover;border-radius:6px}
+ #mochi-play .upload-card button{padding:4px 8px}
+ #mochi-play #m-mediaView{margin:auto;max-width:94vw;max-height:93dvh;background:var(--paper);color:var(--ink);border:1px solid var(--line);border-radius:14px}
+ #m-mediaView::backdrop{background:#080911bb}#m-mediaBody :is(img,video){max-width:84vw;max-height:74dvh;display:block}
+ #mochi-play #m-chat{grid-template-columns:minmax(0,1fr) minmax(0,1.18fr)}
+ </style><div id="psw-actions"><button type="button" class="lite" id="m-plan">제작안 준비</button><span>유료 확인 직후 ‘응’ 또는 버튼으로 1편 결제</span></div>
  <dialog id="m-order"><form id="m-buy">
  <strong id="m-for"></strong><div id="m-engine"></div>
  <div class="m-row"><label>길이 (초)<input id="m-sec" type="number" min="4" max="30" required></label>
@@ -444,7 +460,7 @@ function historyView(force){
  if(!rows.length)msg.append(elem('div',connected?'첫 요청을 입력하세요.':'공용 대화를 불러옵니다.','msg-note'));
  for(const r of rows){
  const box=elem('div','',r.kind==='reply'?'reply':'me'),body=elem('div','');
- body.append(elem('strong',r.kind==='reply'?'✦ Astra 6.3':r.kind==='product'?num(data.findIndex(p=>p.id===r.id))+' · 제품 등록':r.kind==='app'?'Codex 앱':(r.product<3?'공용 대화':target(r.product)),'tag'),elem('div',r.kind==='product'?r.name+' · '+r.url:r.kind==='reply'?r.text.replace(/(?:\x60{3}json\s*)?\{\s*"source"\s*:[\s\S]+$/i,'').trim()||'제작안 준비 완료':r.text.replace(/^\[확인 [a-f0-9-]+\] /,'')));planButton(r,body);if(r===rows.at(-1)&&r.question&&!r.text.includes('유료 1편을 생성할까요')){const ask=elem('div',r.question);ask.style.cssText='margin-top:10px;padding:12px;border:1px solid currentColor;border-radius:10px;white-space:pre-line';body.append(ask)}box.append(body);msg.append(box)}
+ body.append(elem('strong',r.kind==='reply'?'✦ Astra 6.3':r.kind==='product'?num(data.findIndex(p=>p.id===r.id))+' · 제품 등록':r.kind==='app'?'Codex 앱':(r.product<3?'공용 대화':target(r.product)),'tag'),elem('div',r.kind==='product'?r.name+' · '+r.url:r.kind==='reply'?r.text.replace(/(?:\x60{3}json\s*)?\{\s*"source"\s*:[\s\S]+$/i,'').trim()||'제작안 준비 완료':r.text.replace(/^\[확인 [a-f0-9-]+\] /,'')));showFiles(body,r);planButton(r,body);if(r===rows.at(-1)&&r.question&&!r.text.includes('유료 1편을 생성할까요')){const ask=elem('div',r.question);ask.style.cssText='margin-top:10px;padding:12px;border:1px solid currentColor;border-radius:10px;white-space:pre-line';body.append(ask)}box.append(body);msg.append(box)}
  msg.scrollTop=bottom?msg.scrollHeight:top
 }
 function latest(){
@@ -536,8 +552,8 @@ g('form').onsubmit=e=>{e.preventDefault();const name=g('name').value.trim(),url=
  const i=data.findIndex(d=>d.id===id);
  if(i>=3){g('model').selectedIndex=model;await sync({kind:'message',id:crypto.randomUUID(),text:'[제작안 준비] 등록한 제품을 처음부터 조사하고 광고를 기획해 주세요. 기획에 어울리는 길이와 비율로 제작안을 준비해 주세요.',product:i,ref:id,model})}
  })()};
-g('chat').onsubmit=e=>{e.preventDefault();const text=g('words').value.trim();if(!text||pending)return;if(!connected){pass.focus();g('alert').textContent='다시 로그인해 주세요.';return}const previous=rows.at(-1);
- if(previous?.question&&/^(응|네|예|좋아|좋아요|그래|진행|진행해|진행해주세요|승인|만들어줘|생성해줘|해줘|시작해|ㅇㅇ)[.!~]*$/.test(text.replace(/\s+/g,''))){
+g('chat').onsubmit=e=>{e.preventDefault();if(files.length)return postFiles(false);const text=g('words').value.trim();if(!text||pending)return;if(!connected){pass.focus();g('alert').textContent='다시 로그인해 주세요.';return}const previous=rows.at(-1);
+ if(previous?.question&&/^(응|네|예|좋아|좋아요|그래|ㅇㅇ|승인|(응|네|예|그래|좋아|좋아요|ㅇㅇ)?[,!~]?(바로|그대로|한편만|한편|1편만|1편)?((생성|진행|제작|시작)(해|해줘|해주세요|해줘요|하세요)|진행|만들어줘|만들어주세요|해줘|뽑아줘))[.!~]*$/.test(text.replace(/\s+/g,''))){
  if(idx<3&&data.length===4&&previous.product===3&&previous.orderSpec.model===g('model').selectedIndex)selectProduct(3);
  if(previous.product!==idx||previous.orderSpec.model!==g('model').selectedIndex){alert('제작안과 현재 선택한 제품 또는 모델이 다릅니다. 제작안을 다시 확인해 주세요.');return}
  const marked='[확인 '+previous.id+'] '+text;
@@ -585,7 +601,95 @@ let seenUsage=false,usageSeq=0;
  meter.ontoggle=()=>{if(meter.open)usage()};
  document.addEventListener('click',e=>{if(!meter.contains(e.target))meter.open=false});
  document.addEventListener('keydown',e=>{if(e.key==='Escape')meter.open=false});
- let loadNo=0,clipURL='',selected=null;
+ const files=[],fileCache=new Map(),chooser=g('choose'),tray=g('tray'),composeForm=g('chat');
+let uploading=false;
+const accepted=['image/jpeg','image/png','image/webp','video/mp4','video/quicktime','video/webm'];
+function paintFiles(){
+ tray.replaceChildren();tray.hidden=!files.length;
+ files.forEach((x,i)=>{
+ const wrap=elem('span','','upload-card'),img=document.createElement(x.file.type.startsWith('video')?'video':'img');
+ img.src=x.url;img.muted=true;img.playsInline=true;img.preload='metadata';
+ const rm=elem('button','×');rm.type='button';rm.setAttribute('aria-label',x.file.name+' 삭제');rm.disabled=uploading;
+ rm.onclick=()=>{files.splice(i,1);URL.revokeObjectURL(x.url);paintFiles()};
+ wrap.append(img,elem('small',(img.tagName==='VIDEO'?'▶ ':'')+x.file.name),rm);tray.append(wrap)
+ })
+}
+function addFiles(list){
+ if(uploading)return;
+ for(const f of list){
+ if(!accepted.includes(f.type)||!f.size||f.size>52428800||files.length>=4){
+ alert('사진 JPG·PNG·WebP, 영상 MP4·MOV·WebM만 가능합니다. 한 번에 4개, 파일당 최대 50MB입니다.');break}
+ files.push({file:f,url:URL.createObjectURL(f),id:crypto.randomUUID()})
+ }
+ paintFiles()
+}
+g('attach').onclick=()=>chooser.click();
+chooser.onchange=()=>{addFiles(chooser.files);chooser.value=''};
+g('words').addEventListener('paste',e=>{if(e.clipboardData.files.length){e.preventDefault();addFiles(e.clipboardData.files)}});
+for(const ev of ['dragover','drop','dragleave'])g('msg').parentElement.addEventListener(ev,e=>{
+ if(ev==='dragleave'){composeForm.classList.remove('drop');return}
+ if(!e.dataTransfer.types.includes('Files'))return;
+ e.preventDefault();composeForm.classList.toggle('drop',ev==='dragover');
+ if(ev==='drop')addFiles(e.dataTransfer.files)
+});
+async function postFiles(plan){
+ if(uploading||!connected||!files.length)return;
+ const field=g('words'),input=field.value.trim(),text=(plan?'[제작안 준비] ':'')+(input||'첨부 자료를 확인해 주세요.');
+ if(plan&&idx<3){alert('먼저 제품을 선택해 주세요.');return}
+ if(text.length>350){alert('요청을 조금 줄여 주세요.');return}
+ const id=crypto.randomUUID(),m={kind:'message',id,text,product:idx,ref:data[idx].id||String(idx),model:g('model').selectedIndex,files:files.map(x=>x.id)};
+ uploading=true;
+ const buttons=[field,g('plan'),g('attach'),composeForm.querySelector('.send')];
+ buttons.forEach(b=>b.disabled=true);paintFiles();
+ const progress=g('uploadNote');
+ try{
+ for(const [i,x] of files.entries()){
+ const file=x.file,meta={name:file.name,size:file.size,type:file.type},parts=Math.ceil(file.size/524288);
+ let next=1,done=0;
+ async function part(idx){
+ const chunk=await new Promise((ok,no)=>{const f=new FileReader();f.onload=()=>ok(f.result.split(',')[1]);f.onerror=no;f.readAsDataURL(file.slice(idx*524288,(idx+1)*524288))});
+ await api('attach',{code:room,fid:x.id,idx,chunk,meta});
+ progress.textContent='첨부 '+(i+1)+'/'+files.length+' · '+Math.round(++done/parts*100)+'%'
+ }
+ progress.textContent='업로드 준비 중…';await part(0);
+ async function lane(){while(next<parts)await part(next++)}
+ await Promise.all([lane(),lane(),lane()])
+ }
+ while(pending)await new Promise(ok=>setTimeout(ok,90));
+ await sync(m);
+ if(!rows.some(r=>r.id===id))throw Error('sync');
+ for(const x of files)fileCache.set(x.id,x.url);
+ files.length=0;field.value='';grow();progress.textContent='';
+ }catch{progress.textContent='첨부 전송을 확인해 주세요. 대화에 없으면 다시 보내세요.'}
+ finally{uploading=false;buttons.forEach(b=>b.disabled=false);paintFiles()}
+}
+function showFiles(body,r){
+ for(const a of r.files||[]){
+ const isVideo=a.type.startsWith('video/'),b=elem('button',(isVideo?'▶ ':'▧ ')+a.name+' · '+(a.size/1048576).toFixed(1)+' MB','lite');b.type='button';body.append(b);
+ b.onclick=async()=>{
+ const dlg=g('mediaView'),slot=g('mediaBody');
+ slot.textContent='불러오는 중…';dlg.showModal();
+ try{
+ if(!fileCache.has(a.id)){
+ const parts=[];let i=0;
+ async function lane(){while(i<a.parts&&dlg.open&&slot.dataset.id===a.id){
+ const idx=i++,x=await api('attachment',{code:room,fid:a.id,idx});
+ parts[idx]=Uint8Array.from(atob(x.data),ch=>ch.charCodeAt(0))
+ }}
+ slot.dataset.id=a.id;await Promise.all([lane(),lane(),lane()]);
+ if(!dlg.open||slot.dataset.id!==a.id)return;
+ fileCache.set(a.id,URL.createObjectURL(new Blob(parts,{type:a.type})))
+ }
+ const preview=document.createElement(isVideo?'video':'img');preview.src=fileCache.get(a.id);preview.controls=true;preview.playsInline=true;preview.alt=a.name;
+ slot.replaceChildren(preview)
+ }catch{slot.textContent='파일을 불러오지 못했습니다.'}
+ }
+ }
+}
+g('closeMedia').onclick=()=>g('mediaView').close();
+g('mediaView').onclose=()=>{g('mediaBody').dataset.id='';g('mediaBody').replaceChildren()};
+
+let loadNo=0,clipURL='',selected=null;
 const engine=i=>g('model').options[i].textContent;
 async function playClip(c,v,id){
  const meta=g('meta'),parts=[];let i=0;if(c.edited)c.parts=c.finalParts;
@@ -602,7 +706,7 @@ async function playClip(c,v,id){
  const a=elem('a','저장 ↓');a.href=clipURL;a.download=c.job+(c.edited?'-final':'-raw')+'.mp4';meta.append(a)
  }catch{if(id===loadNo){meta.textContent='원본 연결 지연 ';const b=elem('button','다시 열기','lite');b.onclick=output;meta.append(b)}}
 }
-g('plan').onclick=async()=>{
+g('plan').onclick=async()=>{if(files.length)return postFiles(true);
  if(idx<3){alert('새 제품을 등록하거나 작업 중인 제품을 선택해 주세요.');return}
  if(pending||!connected){alert('대화 연결 후 다시 눌러 주세요.');return}
  const f=g('words'),brief=f.value.trim(),id=crypto.randomUUID();
