@@ -284,6 +284,12 @@ body #mochi-play:not([hidden]){display:flex;flex-direction:column;height:var(--a
  <div class="m-row"><label>길이 (초)<input id="m-sec" type="number" min="4" max="30" required></label>
  <label>화면 비율<select id="m-ratio"></select></label></div>
  <label>실제 제출 프롬프트<textarea id="m-script" rows="7" minlength="10" maxlength="5000" required></textarea></label>
+ <div id="m-types" hidden>
+ <label>MAGI-2 제작 방식<select id="m-mode"><option value="text">텍스트</option><option value="image">시작 이미지 · 끝 이미지 선택</option><option value="reference">참조 사진 · 영상 · 음원</option></select></label>
+ <div id="m-hint"></div>
+ <div id="m-avrefs"><label>영상 주소<textarea rows="2" id="m-videos" placeholder="공개 HTTPS 주소 · 한 줄에 하나"></textarea></label>
+ <label>음원 주소<textarea rows="2" id="m-audios" placeholder="공개 HTTPS 주소 · 한 줄에 하나"></textarea></label></div>
+ <div id="m-fileChoices"></div><small>선택한 첨부는 승인 시 임시 링크로 Segmind에 전달됩니다. 자료를 바꾸면 프롬프트의 참조 순서도 확인하세요.</small></div>
  <label id="m-photo">참조 이미지 · 선택 사항<textarea id="m-links" rows="2" placeholder="공개 HTTPS 이미지 주소를 한 줄에 하나씩, 최대 3장"></textarea></label>
  <div>제품 사진과 제출 문구를 확인해 주세요. 원본 생성 후 자막과 엔드카드를 자동 편집합니다.</div><div>공용 Segmind 잔액에서 차감됩니다. 입력 내용은 Segmind로 전송되며 결과는 참여자 모두에게 보입니다.</div>
  <b id="m-warn" role="status"></b><div class="m-row"><button type="button" id="m-cancel">닫기</button><button type="button" class="solid push" id="m-pay">유료 1편 생성</button></div>
@@ -309,6 +315,17 @@ body #mochi-play:not([hidden]){display:flex;flex-direction:column;height:var(--a
  <div id="m-track"><div></div></div><div id="m-steps"><span>조사</span><span>기획</span><span>승인</span><span>생성</span><span>후편집</span><span>등록</span></div>
  <p id="m-issue" hidden></p>
  <details id="m-study"><summary id="m-studyLabel">상품 조사 자료</summary><div id="m-evidence"></div></details>
+ <div id="m-dossier" hidden>
+ <details id="m-outline"><summary>기획안 및 선정 이유</summary><div></div></details>
+ <details id="m-submitted"><summary>실제 제출 프롬프트 및 참조 자료</summary><div></div></details>
+ <details id="m-settings"><summary>제작 설정 및 비용</summary><div></div></details>
+ </div><style>
+ #mochi-play :is(#m-types,#m-avrefs,#m-dossier,#m-photo,#m-detail)[hidden]{display:none!important}
+ #m-dossier details{border-top:1px solid var(--line);margin-top:10px;padding-top:10px}
+ #m-dossier summary{cursor:pointer;font-weight:650}
+ #m-dossier details>div{white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.7;padding:12px 0}
+ #m-dossier a{color:var(--psw-accent)}#m-types{display:grid;gap:8px;overflow-wrap:anywhere;font-size:13px}#m-fileChoices button{max-width:100%;white-space:normal}
+ </style>
  </section>
  <style>
  #m-progress,#mochi-play #m-compact{--stage:#4382ef;font-size:13px;color:var(--ink)}
@@ -419,7 +436,7 @@ function result(){
  const d=data[idx],v=g('scene'),pick=g('version'),oldTime=v.currentTime;
  v.pause();const loadId=++loadNo;if(clipURL){URL.revokeObjectURL(clipURL);clipURL=''}
  for(const k of ['scene','switch','version','detail'])g(k).hidden=!d.count;
- g('empty').hidden=!!d.count;
+ selectDossier(d.cuts[ver-1]);g('empty').hidden=!!d.count;
  g('title').textContent=d.count?d.title:d.name;
  g('meta').textContent='';
  pick.replaceChildren();g('ref').replaceChildren();g('prompt').textContent='';
@@ -431,8 +448,7 @@ function result(){
  Array.from(g('switch').children).forEach((e,i)=>e.setAttribute('aria-pressed',String(Boolean(i)===final)));v.removeAttribute('src');v.removeAttribute('poster');v.load();
  v.setAttribute('aria-label',d.name+(final&&cut.finalParts?' 완성본':' 원본'));pick.hidden=d.count<=1;
  d.cuts.forEach((c,i)=>pick.append(new Option('V'+(i+1)+' · '+c.label,String(i+1))));pick.value=String(ver);
- g('prompt').textContent=cut.prompt;
- cut.images.forEach((src,i)=>{const a=elem('a','참조 '+(i+1));a.href=src;a.target='_blank';a.rel='noreferrer';g('ref').append(a)});
+ g('detail').hidden=true;
  playClip({...cut,edited:final&&!!cut.finalParts},v,loadId);return}
  v.poster=cut.poster;
  v.src=final?cut.final:cut.raw;
@@ -773,8 +789,8 @@ function planButton(r,body){
  b.onclick=()=>{
  selected={source_id:src.id,reply_id:r.id};
  g('for').textContent=target(src.product);g('engine').textContent=engine(src.model)+' · 오디오 포함';
- g('sec').value=q.duration||'';g('ratio').replaceChildren(...(src.model?['9:16','16:9']:['9:16','16:9','1:1','4:3','3:4','21:9']).map(v=>new Option(v,v)));
- g('ratio').value=q.aspect_ratio||'';g('script').value=(r.anchor||'')+(q.prompt||'');g('links').value=src.model?'':((Array.isArray(q.images)&&q.images.length?q.images:r.photos||[]).filter(x=>typeof x==='string'&&x.startsWith('https://')).slice(0,3).join('\n'));g('photo').hidden=!!src.model;
+ g('sec').value=q.duration||'';g('ratio').replaceChildren(...(src.model?['9:16','16:9','4:3','3:4','1:1']:['9:16','16:9','1:1','4:3','3:4','21:9']).map(v=>new Option(v,v)));
+ g('ratio').value=q.aspect_ratio||'';g('script').value=(r.anchor||'')+(q.prompt||'');g('links').value=((Array.isArray(q.images)&&q.images.length?q.images:r.photos||[]).filter(x=>typeof x==='string'&&x.startsWith('https://')).slice(0,src.model?10:3).join('\n'));modesForm(src,r,q);
  let preview=document.getElementById('psw-image-preview');
  if(!preview){preview=document.createElement('div');preview.id='psw-image-preview';g('photo').after(preview)}
  preview.replaceChildren();scenePreview(preview,r);
@@ -792,12 +808,13 @@ g('cancel').onclick=()=>g('order').close();
 g('buy').onsubmit=e=>e.preventDefault();
 g('pay').onclick=async()=>{
  if(!g('buy').reportValidity()||!selected||!connected)return;
- const images=g('links').value.split(/\s+/).filter(Boolean);
- if(rows.find(r=>r.id===selected.reply_id)?.sceneThumb&&images.length>2){g('warn').textContent='GPT 기준 사진 포함 시 제품 사진은 최대 2장입니다.';return}
- if(images.length>3||images.some(s=>!/^https:\/\/[a-z0-9.-]+\/\S+$/i.test(s))||!g('ratio').value||g('script').value.trim().length<10){g('warn').textContent='비율, 프롬프트(10자 이상), 이미지 주소를 확인해 주세요.';return}
+ const magi=!g('types').hidden,images=g('photo').hidden?[]:ml('links'),extras=magi?reviewMagi(images):{};
+ if(!extras){g('warn').textContent='제작 방식과 입력 자료의 수량·주소를 확인해 주세요.';return}
+ if(!magi&&rows.find(r=>r.id===selected.reply_id)?.sceneThumb&&images.length>2){g('warn').textContent='GPT 기준 사진 포함 시 제품 사진은 최대 2장입니다.';return}
+ if(!magi&&(images.length>3||images.some(s=>!/^https:\/\/[a-z0-9.-]+\/\S+$/i.test(s)))||!g('ratio').value||g('script').value.trim().length<10){g('warn').textContent='비율, 프롬프트(10자 이상), 이미지 주소를 확인해 주세요.';return}
  g('pay').disabled=true;g('warn').textContent='접수 확인 중…';
  try{
- const x=await api('order',{code:room,...selected,seconds:Number(g('sec').value),ratio:g('ratio').value,script:g('script').value.trim(),images});
+ const x=await api(magi?'magi':'order',{code:room,...extras,...selected,seconds:Number(g('sec').value),ratio:g('ratio').value,script:g('script').value.trim(),images});
  g('warn').textContent=x.duplicate?'이미 접수했습니다. 추가 결제는 없습니다.':'1편 접수 완료 · 이 창을 닫아도 제작이 이어집니다.';await sync()
  }catch{g('warn').textContent='접수 미확인 · 대화의 접수 기록을 확인하세요. 같은 안은 중복 청구되지 않습니다.'}
 };
@@ -909,6 +926,71 @@ function drawStatus(){
 compact.onclick=()=>{showMedia();watch.scrollIntoView({block:'nearest'})};
 setInterval(()=>{if(!document.hidden&&snapshot)drawStatus()},1000);
 
+
+const magiNames={text:'텍스트',image:'첫·끝 이미지',reference:'참조 자료'};
+const ml=k=>g(k).value.trim().split(/\s+/).filter(Boolean);
+function modesForm(src,r,q){
+ const on=!!src.model;
+ g('types').hidden=!on;g('links').placeholder=on?'HTTPS 주소 또는 아래 첨부 선택':'HTTPS 사진 주소 · 최대 3장';
+ g('mode').value=magiNames[q.mode]?q.mode:(r.sceneThumb||q.images?.length||q.videos?.length||q.audios?.length?'reference':'text');
+ for(const k of ['videos','audios'])g(k).value=on&&Array.isArray(q[k])?q[k].join('\n'):'';
+ const assets=rows.filter(x=>x.product===src.product&&x.kind==='message').flatMap(x=>x.files||[]);
+ function refresh(){
+  const m=g('mode').value;
+  g('photo').hidden=on&&m==='text';
+  g('avrefs').hidden=!on||m!=='reference';
+  g('fileChoices').replaceChildren();
+  g('hint').textContent=m==='text'?'텍스트만 전송합니다.':m==='image'?'첫 사진은 시작 화면, 두 번째는 선택한 끝 화면입니다.':'사진 10장 · 영상 5개(각 2~30초, 합계 30초) · 음원 5개(합계 30초) 이내. 한 종류 이상 필요합니다.';
+  if(!on||m==='text')return;
+  for(const f of assets){
+   const k=f.type.startsWith('image/')?'links':'videos';
+   if(k==='videos'&&m==='image')continue;
+   const b=elem('button','＋ '+f.name,'lite');b.type='button';
+   b.onclick=()=>{g(k).value=[...new Set([...ml(k),'psw://'+f.id])].join('\n')};
+   g('fileChoices').append(b)
+  }
+ }
+ g('mode').onchange=refresh;refresh()
+}
+function reviewMagi(images){
+ const mode=g('mode').value,videos=mode==='reference'?ml('videos'):[],audios=mode==='reference'?ml('audios'):[];
+ const n=images.length+Number(!!rows.find(r=>r.id===selected.reply_id)?.sceneThumb);
+ if(mode==='text'&&n||mode==='image'&&(n<1||n>2)||mode==='reference'&&(!n&&!videos.length&&!audios.length||n>10||videos.length>5||audios.length>5))return null;
+ if([...images,...videos,...audios].some(u=>!/^https:\/\/[a-z0-9.-]+\/\S+$/i.test(u)&&!/^psw:\/\/[a-f0-9-]{36}$/.test(u)))return null;
+ return {mode,videos,audios}
+}
+let shownJob='',versionFetch;
+function selectDossier(c){
+ const job=c?.job||'';
+ g('dossier').hidden=!job;
+ if(job===shownJob)return;
+ shownJob=job;versionFetch=null;
+ for(const det of g('dossier').querySelectorAll('details')){det.open=false;det.lastElementChild.replaceChildren()}
+}
+for(const el of g('dossier').querySelectorAll('details'))el.ontoggle=async()=>{
+ if(!el.open||!shownJob)return;
+ const job=shownJob,b=el.lastElementChild;
+ b.textContent='불러오는 중…';
+ try{
+  const x=await(versionFetch??=api('version',{code:room,job_id:job}));
+  if(job!==shownJob)return;
+  const s=x.spec;
+  let q={},txt=x.proposal||'',p=txt.indexOf('{');
+  try{q=JSON.parse(txt.slice(p,txt.lastIndexOf('}')+1));txt=txt.slice(0,p).replace(/[\x60]+(json)?\s*$/,'').trim()}catch{}
+  if(el.id==='m-outline'){
+   b.textContent=[typeof q.plan==='string'&&q.plan,typeof q.rationale==='string'&&q.rationale?'선정 이유\n'+q.rationale:'',!q.plan&&txt,!q.rationale&&'별도 선정 이유가 기록되지 않은 버전입니다.'].filter(Boolean).join('\n\n')
+  }else if(el.id==='m-submitted'){
+   b.textContent=s.prompt;
+   for(const [k,name] of [['images','사진'],['videos','영상'],['audios','음원']])for(const [i,v] of (s[k]||[]).entries()){
+    const a=elem('a',name+' '+(i+1)+' ↗');a.style.display='block';
+    if(safeLink(v)){a.href=safeLink(v);a.target='_blank';a.rel='noopener noreferrer'}
+    else a.textContent=name+' '+(i+1)+' · '+(rows.flatMap(r=>r.files||[]).find(f=>'psw://'+f.id===v)?.name||'채팅 첨부');
+    b.append(a)
+   }
+   if(x.scene)scenePreview(b,{sceneThumb:x.scene})
+  }else b.textContent=[engine(s.model),s.model?magiNames[s.mode||'text']:'',s.duration+'초',s.aspect_ratio,x.cost==null?'비용 확인 중':'$'+Number(x.cost).toFixed(4),new Date(x.time).toLocaleString('ko-KR',{timeZone:'Asia/Seoul'})+' KST'].filter(Boolean).join(' · ')
+ }catch{if(shownJob===job){versionFetch=null;b.textContent='자료를 불러오지 못했습니다. 접었다가 다시 열어 주세요.'}}
+};
 
 products();selectProduct(latest());historyView(true);sync();
 setInterval(()=>{if(!document.hidden)sync()},4000);
